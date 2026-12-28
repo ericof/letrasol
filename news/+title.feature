@@ -1,1 +1,0 @@
-Added an animated title screen: two letters flip to green, SOL glows, night falls as every letter turns grey, and day comes back, while the menu keeps answering. Under the languages, F1 turns the music off and on, and F2 opens an About page with how to play, the credits and the version, which is the release date: 20261228.1. The arrow keys reach both buttons too. @ericof
