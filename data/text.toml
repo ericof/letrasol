@@ -1,0 +1,65 @@
+# Every word the game shows, per language. `make assets` turns this into gen/text.*
+# Capitals only. Length limits are checked: they are what fits on the screen.
+
+[en]
+code = "EN"
+name = "ENGLISH"
+won = "WELL DONE!"
+wins = "WINS"
+streak = "STREAK"
+lost = "CLOSE!"
+answer = "THE WORD WAS"
+again = "ENTER: NEW WORD"
+unknown = "UNKNOWN WORD"
+short = "5 LETTERS"
+
+[pt]
+code = "PT"
+name = "PORTUGUÊS"
+won = "MUITO BEM!"
+wins = "VITÓRIAS"
+streak = "SEQUÊNCIA"
+lost = "QUASE!"
+answer = "A PALAVRA ERA"
+again = "ENTER: NOVA PALAVRA"
+unknown = "NÃO CONHEÇO"
+short = "5 LETRAS"
+
+[es]
+code = "ES"
+name = "ESPAÑOL"
+won = "¡MUY BIEN!"
+wins = "VICTORIAS"
+streak = "RACHA"
+lost = "¡CASI!"
+answer = "LA PALABRA:"
+again = "ENTER: NUEVA PALABRA"
+unknown = "NO LA CONOZCO"
+short = "5 LETRAS"
+
+# In English only: the title's music button and the About page (F2).
+# On the page, "# " starts a heading, and "[green] ", "[yellow] " or "[grey] "
+# puts a square of that colour before the line. "{version}" becomes the
+# version in version.txt.
+[about]
+on = "ON"
+off = "OFF"
+lines = [
+    "# HOW TO PLAY",
+    "FIND THE HIDDEN WORD IN SIX GUESSES.",
+    "TYPE FIVE LETTERS, THEN PRESS ENTER.",
+    "THE TILES TELL YOU HOW CLOSE YOU ARE:",
+    "[green] IN THE WORD, IN THIS PLACE",
+    "[yellow] IN THE WORD, IN ANOTHER PLACE",
+    "[grey] NOT IN THE WORD",
+    "BACKSPACE DELETES, ESC GOES BACK.",
+    "F1 TURNS THE MUSIC ON AND OFF.",
+    "",
+    "# CREDITS",
+    "LETRASOL {version} BY ERICO ANDREI",
+    "MUSIC: VIVALDI, THE FOUR SEASONS",
+    "MADE WITH MSXGL BY GUILLAUME BLANCHARD",
+    "AND MSXDEVSTUDIO",
+    "",
+    "PRESS ANY KEY",
+]

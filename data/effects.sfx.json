@@ -1,0 +1,654 @@
+{
+  "version": 1,
+  "rate": 60,
+  "channel": 2,
+  "export": null,
+  "effects": [
+    {
+      "name": "key",
+      "priority": 10,
+      "frames": [
+        {
+          "toneOn": true,
+          "tone": 90,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 10
+        },
+        {
+          "toneOn": true,
+          "tone": 100,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 6
+        },
+        {
+          "toneOn": true,
+          "tone": 110,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 3
+        }
+      ]
+    },
+    {
+      "name": "flip",
+      "priority": 6,
+      "frames": [
+        {
+          "toneOn": true,
+          "tone": 200,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 240,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 10
+        },
+        {
+          "toneOn": true,
+          "tone": 280,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 8
+        },
+        {
+          "toneOn": true,
+          "tone": 320,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 5
+        },
+        {
+          "toneOn": true,
+          "tone": 360,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 2
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "priority": 4,
+      "frames": [
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 0
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 0
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 0
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 8
+        },
+        {
+          "toneOn": true,
+          "tone": 699,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 4
+        }
+      ]
+    },
+    {
+      "name": "win",
+      "priority": 0,
+      "frames": [
+        {
+          "toneOn": true,
+          "tone": 214,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 214,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 214,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 11
+        },
+        {
+          "toneOn": true,
+          "tone": 214,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 10
+        },
+        {
+          "toneOn": true,
+          "tone": 214,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 9
+        },
+        {
+          "toneOn": true,
+          "tone": 170,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 170,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 170,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 11
+        },
+        {
+          "toneOn": true,
+          "tone": 170,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 10
+        },
+        {
+          "toneOn": true,
+          "tone": 170,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 9
+        },
+        {
+          "toneOn": true,
+          "tone": 143,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 143,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 143,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 11
+        },
+        {
+          "toneOn": true,
+          "tone": 143,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 10
+        },
+        {
+          "toneOn": true,
+          "tone": 143,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 9
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 14
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 14
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 13
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 11
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 10
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 9
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 8
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 6
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 4
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 2
+        },
+        {
+          "toneOn": true,
+          "tone": 107,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 1
+        }
+      ]
+    },
+    {
+      "name": "lose",
+      "priority": 0,
+      "frames": [
+        {
+          "toneOn": true,
+          "tone": 285,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 285,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 285,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 285,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 285,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 285,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 285,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 8
+        },
+        {
+          "toneOn": true,
+          "tone": 285,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 4
+        },
+        {
+          "toneOn": true,
+          "tone": 339,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 339,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 339,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 339,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 339,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 339,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 339,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 8
+        },
+        {
+          "toneOn": true,
+          "tone": 339,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 4
+        },
+        {
+          "toneOn": true,
+          "tone": 428,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 428,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 428,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 428,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 428,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 428,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 12
+        },
+        {
+          "toneOn": true,
+          "tone": 428,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 10
+        },
+        {
+          "toneOn": true,
+          "tone": 428,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 9
+        },
+        {
+          "toneOn": true,
+          "tone": 428,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 9
+        },
+        {
+          "toneOn": true,
+          "tone": 434,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 9
+        },
+        {
+          "toneOn": true,
+          "tone": 440,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 8
+        },
+        {
+          "toneOn": true,
+          "tone": 446,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 8
+        },
+        {
+          "toneOn": true,
+          "tone": 452,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 7
+        },
+        {
+          "toneOn": true,
+          "tone": 458,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 7
+        },
+        {
+          "toneOn": true,
+          "tone": 464,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 6
+        },
+        {
+          "toneOn": true,
+          "tone": 470,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 6
+        },
+        {
+          "toneOn": true,
+          "tone": 476,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 5
+        },
+        {
+          "toneOn": true,
+          "tone": 482,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 5
+        },
+        {
+          "toneOn": true,
+          "tone": 488,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 4
+        },
+        {
+          "toneOn": true,
+          "tone": 494,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 4
+        },
+        {
+          "toneOn": true,
+          "tone": 500,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 3
+        },
+        {
+          "toneOn": true,
+          "tone": 506,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 3
+        },
+        {
+          "toneOn": true,
+          "tone": 512,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 2
+        },
+        {
+          "toneOn": true,
+          "tone": 518,
+          "noiseOn": false,
+          "noise": 0,
+          "volume": 2
+        }
+      ]
+    }
+  ]
+}

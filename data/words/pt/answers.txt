@@ -1,0 +1,13 @@
+# Respostas que o jogo pode sortear. Escreva com acentos: a ferramenta os remove.
+abril areia aviso baile banho barco beijo bicho bolsa braço breve brisa
+burro cabra caixa calma calor campo canoa canto carro carta casal cauda
+cerca chave cheio chuva cinco clara claro cobra coisa conta coral corda
+corpo costa dança dente disco doces dorme falha fazer feira feliz ferro
+festa filho fogão folha fonte forno fruta garfo gente girar grama grito
+horta hotel ideia igual irmão jogar jovem junho lápis leite lenço letra
+limão linha livro lugar macio manhã massa mesmo milho moeda molho mundo
+nadar neves navio nuvem oeste ontem ouvir padre palco palha papel passo
+pedra peixe pente perna piano pinta ponte porta praia prato preto prosa
+quase queda rádio raiva regra rosto salto samba sapos sinal sonho sorte
+tarde tempo terra tigre tinta trigo turma unhas velho vento verde vidro
+vinho visão volta zebra

@@ -1,0 +1,11 @@
+# Answers the game can pick. One five-letter word per line or separated by spaces.
+apple beach bread brick bring brush cabin candy chair chalk charm chess
+child clean climb clock cloud coast cream crown dance dream drink earth
+eight elbow empty enjoy fence field flame float floor flute fresh front
+fruit ghost giant glass globe grape grass green guest happy heart honey
+horse hotel house image jelly judge juice knife laugh lemon light lunch
+magic maple metal money month mouse mouth music night noise ocean onion
+paint paper party peace pearl piano pilot plant plate queen quick quiet
+radio river robot round salad sheep shelf shirt smile snake sound spoon
+stone storm sugar table tiger toast tower train trees truck uncle voice
+watch water whale wheel white world young zebra

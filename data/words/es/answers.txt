@@ -1,0 +1,12 @@
+# Respuestas que el juego puede elegir. Con acentos: la herramienta los quita, menos la Ñ.
+abeja abril amigo arena avión baile banco barco bolsa brazo brisa bueno
+burro calle calma calor campo canto carta cañas cerca cielo cinco clara
+claro cobre coche costa crema danza dedos disco dulce fecha feliz firma
+flaco fruta fuego gafas gallo gente globo gordo grano grito hielo hojas
+hotel huevo igual jabón jarra joven juego jugar julio junio largo leche
+lento letra libro limón lista llave luces lugar lunes línea madre mango
+manta marzo menta mesas metal mundo museo nieve niños noche nubes nueve
+oeste opera padre palma papel pared parte pasto patio perro piano piñas
+plato playa plaza pluma pollo primo queso radio reina reloj ritmo rueda
+salsa salto selva señal señor silla sopas suelo sueño tarde techo tigre
+tinta torre trece trigo verde viaje viejo vista árbol
