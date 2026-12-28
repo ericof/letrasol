@@ -1,0 +1,1 @@
+Added the game: guess a five-letter word in six tries, in English, Portuguese or Spanish, with a title screen to choose the language. It runs on an MSX2 in SCREEN 5, from a 512 KB ASCII-8 cartridge. @ericof

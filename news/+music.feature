@@ -1,0 +1,1 @@
+Added music: a theme from each of Vivaldi's Four Seasons, each answered by a second phrase in its spirit, played as a violin over a piano, with the sound effects on top. F1 turns it off and on, and it keeps the same tempo at 50 and 60 Hz. @ericof
