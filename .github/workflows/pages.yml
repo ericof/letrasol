@@ -1,8 +1,8 @@
 name: Pages
 
-# The site where LETRASOL can be played in WebMSX: the ROM of the latest commit
-# on main, and every release. WebMSX needs a public address for a ROM, and CI's
-# artifacts need a login to download.
+# The site: the documentation, with the ROM of the latest commit on main and
+# every release beside it, each playable in WebMSX. WebMSX needs a public
+# address for a ROM, and CI's artifacts need a login to download.
 # CI calls this after a push to main, and Release after publishing.
 on:
   workflow_call:
@@ -58,10 +58,20 @@ jobs:
               --pattern letrasol.rom --dir "site/$tag" --clobber
           done
 
-      - name: Write the index
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+
+      - name: Write the list of releases for the documentation
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
-        run: python3 tools/pages.py site "$BASE_URL" "$GITHUB_SHA"
+        run: uv run --quiet python tools/pages.py site "$BASE_URL" "$GITHUB_SHA"
+
+      - name: Build the documentation into the site
+        run: |
+          make docs
+          cp -R docs/_build/html/. site/
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v5

@@ -2,7 +2,7 @@
 
 A five-letter word game for the MSX2, in English, Portuguese and Spanish. You have six guesses. Win and the sun shines; lose and night falls.
 
-![Game screen](docs/design/pt/game.png)
+![A round of LETRASOL: four guesses, then the win screen](docs/_static/screens/round.gif)
 
 It runs in SCREEN 5 from a 512 KB ASCII-8 cartridge, and is written in C with [MSXgl](https://github.com/aoineko-fr/MSXgl).
 
@@ -15,7 +15,7 @@ It runs in SCREEN 5 from a 512 KB ASCII-8 cartridge, and is written in C with [M
   openmsx -machine C-BIOS_MSX2 -carta letrasol.rom -romtype ascii8
   ```
 
-[Every release](https://ericof.github.io/letrasol/), and the build of the latest change, can be played or downloaded there. The [changelog](CHANGELOG.md) says what changed.
+**[The LETRASOL site](https://ericof.github.io/letrasol/)** has how to install and play, [every release](https://ericof.github.io/letrasol/play/releases.html) and the build of the latest change, ready to play or download. The [changelog](CHANGELOG.md) says what changed.
 
 ## Controls
 
@@ -60,6 +60,10 @@ Versions are dates, such as `20261228.1`. `make release` writes the version, the
 
 ## Documentation
 
+The documentation is published at **[ericof.github.io/letrasol](https://ericof.github.io/letrasol/)**, built with Sphinx from `docs/`: `make docs` builds it, `make docs-live` rebuilds it as you write. Its pages:
+
+- [Install and run](docs/play/install.md) and [How to play](docs/play/how-to-play.md)
+- [Game design](docs/game-design.md): the screens, the palette and the music
 - [Getting started](docs/getting-started.md): install, build, run, fix problems
 - [Architecture](docs/architecture.md): what each file does and how a round flows
 - [Memory map](docs/memory-map.md): ROM segments, RAM and video memory

@@ -1,0 +1,178 @@
+/* LETRASOL: the game's sunset on top of Furo. */
+
+:root {
+  --ls-pink: #db4992;
+  --ls-orange: #ff926d;
+  --ls-sun: #ffdb92;
+  --ls-indigo: #24006d;
+  --ls-green: #249249;
+  --ls-yellow: #db9200;
+  --ls-grey: #6d6d92;
+  --ls-hero-ink: #fff7ec;
+  --ls-shadow: 0 12px 32px rgb(36 0 109 / 25%);
+}
+
+/* Screenshots keep their pixels sharp at any size. */
+img.pixel,
+.sidebar-logo,
+.ls-hero img {
+  image-rendering: pixelated;
+}
+
+img.pixel {
+  border-radius: 6px;
+  box-shadow: var(--ls-shadow);
+}
+
+.sidebar-logo {
+  max-width: 70%;
+}
+
+/* The pixel font, only for display headings. */
+.ls-display,
+.ls-hero h1 {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+/* The home page's hero: the sunset behind the title animation. */
+.ls-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2rem;
+  align-items: center;
+  margin: 0 0 2.5rem;
+  padding: 2rem;
+  border-radius: 14px;
+  color: var(--ls-hero-ink);
+  background: linear-gradient(
+    170deg,
+    var(--ls-indigo) 0%,
+    #4a1a6d 35%,
+    var(--ls-pink) 70%,
+    var(--ls-orange) 90%,
+    var(--ls-sun) 100%
+  );
+  box-shadow: var(--ls-shadow);
+}
+
+.ls-hero h1 {
+  margin: 0 0 1rem;
+  font-size: 1.9rem;
+  color: var(--ls-sun);
+  text-shadow: 3px 3px 0 var(--ls-indigo);
+}
+
+.ls-hero p {
+  font-size: 1.1rem;
+}
+
+.ls-hero img {
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+.ls-hero .sd-btn {
+  margin: 0.25rem 0.4rem 0.25rem 0;
+  font-weight: 600;
+}
+
+.ls-hero .sd-btn-light {
+  color: var(--ls-indigo);
+}
+
+.ls-hero .ls-small,
+.ls-hero .ls-small a {
+  color: var(--ls-hero-ink);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 52em) {
+  .ls-hero {
+    grid-template-columns: 1fr;
+    padding: 1.25rem;
+  }
+
+  .ls-hero h1 {
+    font-size: 1.4rem;
+  }
+}
+
+/* Cards with a screenshot on top. */
+.sd-card {
+  border-radius: 10px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sd-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ls-shadow);
+}
+
+/* Shrunk to fit, so smoothed: pixelated would drop rows of the small font. */
+.sd-card-img-top {
+  image-rendering: auto;
+}
+
+/* The tile colours, as used in "How to play". */
+.ls-tile {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.35em;
+  border-radius: 4px;
+  color: #fff;
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 0.8em;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.ls-tile.green {
+  background: var(--ls-green);
+}
+
+.ls-tile.yellow {
+  background: var(--ls-yellow);
+}
+
+.ls-tile.grey {
+  background: var(--ls-grey);
+}
+
+/* Play buttons outside the hero. */
+.ls-play .sd-btn {
+  margin: 0.2rem 0.4rem 0.2rem 0;
+}
+
+/* Page titles in the pixel font. */
+/* In capitals, as the game writes. */
+article h1 {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+/* The palette on "Game design". */
+table.ls-palette td {
+  vertical-align: middle;
+}
+
+.ls-swatch {
+  display: inline-block;
+  width: 1.4em;
+  height: 1.4em;
+  margin-right: 0.5em;
+  vertical-align: middle;
+  border: 1px solid var(--color-background-border);
+  border-radius: 4px;
+}
+
+/* Buttons side by side: each one is in a paragraph of its own. */
+.ls-play > p,
+.ls-hero p:has(> .sd-btn) {
+  display: inline-block;
+  margin: 0 0.4rem 0.6rem 0;
+}

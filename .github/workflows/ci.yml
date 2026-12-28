@@ -35,12 +35,12 @@ jobs:
           python-version: ${{ env.python-version }}
 
       - name: Check formatting
-        run: uvx ruff@latest format --diff tools tests
+        run: uvx ruff@latest format --diff tools tests docs/conf.py
 
       - name: Check lint
         if: ${{ success() || failure() }}
         # Not --diff: it passes when a problem has no automatic fix.
-        run: uvx ruff@latest check --no-fix tools tests
+        run: uvx ruff@latest check --no-fix tools tests docs/conf.py
 
   test:
     name: Test
@@ -57,6 +57,22 @@ jobs:
 
       - name: Run the tests and check gen/
         run: make check
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ env.python-version }}
+
+      - name: Build the documentation (warnings are errors)
+        run: make docs
 
   rom:
     name: Build the ROM
@@ -99,7 +115,7 @@ jobs:
 
   pages:
     name: Pages
-    needs: [lint, test, rom]
+    needs: [lint, test, docs, rom]
     # Not for pull requests, nor when Release runs this for a tag.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:

@@ -121,28 +121,36 @@ def test_version_is_calver(version, good):
             build_assets.game_version(version)
 
 
-def test_pages_index(tmp_path):
+def test_pages_releases(tmp_path):
     for folder in ("main", "20261228.1", "20261228.10", "20270101.2", "notes"):
         (tmp_path / folder).mkdir()
         (tmp_path / folder / pages.ROM).write_bytes(folder.encode())
-    page = pages.index(tmp_path, "https://example.org/letrasol/", "0123456789")
+    table = pages.releases(tmp_path, "https://example.org/letrasol/")
     assert (tmp_path / "latest" / pages.ROM).read_bytes() == b"20270101.2"
-    order = [
-        page.index(v)
-        for v in ("Latest, 20270101.2", "<li>20261228.10:", "<li>20261228.1:")
+    rows = table.splitlines()[2:]
+    assert [row.split(" | ")[0] for row in rows] == [
+        "| **20270101.2** (latest)",
+        "| 20261228.10",
+        "| 20261228.1",
     ]
-    assert order == sorted(order)
-    assert "notes" not in page
-    assert "Commit 0123456" in page
-    rom = "https://example.org/letrasol/latest/letrasol.rom"
-    assert f"ROM={rom}&amp;CARTRIDGE1_FORMAT=ASCII8" in page
+    assert "notes" not in table
+    rom = "https://example.org/letrasol/20261228.1/letrasol.rom"
+    assert f"ROM={rom}&CARTRIDGE1_FORMAT=ASCII8" in rows[2]
+    assert "/releases/tag/20261228.1)" in rows[2]
 
 
-def test_pages_index_before_the_first_release(tmp_path):
+def test_pages_releases_before_the_first_release(tmp_path):
     (tmp_path / "main").mkdir()
-    page = pages.index(tmp_path, "https://example.org/", "abc")
-    assert "None yet." in page
+    assert pages.releases(tmp_path, "https://example.org/") == "No release yet.\n"
     assert not (tmp_path / "latest").exists()
+
+
+def test_pages_development():
+    text = pages.development("0123456789abcdef")
+    assert (
+        "[`0123456`](https://github.com/ericof/letrasol/commit/0123456789abcdef)"
+        in text
+    )
 
 
 def test_sfx_stream_matches_msxdevstudio():

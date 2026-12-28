@@ -2,6 +2,9 @@
 /out/
 /emul/
 /letrasol_rawdef.h
+/docs/_build/
+# Written at deploy time by tools/pages.py
+/docs/_generated/
 
 # Local settings and tools
 /local.mk
