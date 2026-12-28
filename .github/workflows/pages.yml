@@ -37,14 +37,26 @@ jobs:
           name: letrasol.rom
           path: site/main
 
+      - name: Add the ROM of this release
+        # Built by this run: the release needs no lookup.
+        if: github.ref_type == 'tag'
+        run: |
+          mkdir -p "site/${GITHUB_REF_NAME}"
+          cp site/main/letrasol.rom "site/${GITHUB_REF_NAME}/"
+
       - name: Download the released ROMs
+        # The REST API: with this token, `gh release list` printed nothing.
+        # bash, not the default shell, so that a failed listing fails the step.
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release list --limit 1000 --json tagName --jq '.[].tagName' |
-            while IFS= read -r tag; do
-              gh release download "$tag" --pattern letrasol.rom --dir "site/$tag"
-            done
+          tags=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" --jq '.[].tag_name')
+          echo "Releases: ${tags:-none}"
+          for tag in $tags; do
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" \
+              --pattern letrasol.rom --dir "site/$tag" --clobber
+          done
 
       - name: Write the index
         env:
