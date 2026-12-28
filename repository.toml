@@ -1,0 +1,21 @@
+# Read by repoplone, which `make release` runs.
+spec_version = "2"
+
+[repository]
+name = "LETRASOL"
+changelog = "CHANGELOG.md"
+version = "version.txt"
+version_format = "calver"
+
+[repository.towncrier]
+settings = "pyproject.toml"
+
+# No GitHub release here: pushing the tag starts .github/workflows/release.yml,
+# which builds the ROM and publishes it.
+[repository.release]
+steps = ["changelog", "version", "repository", "assets", "git", "bye"]
+
+[repository.release.registry.assets]
+function = "local_step"
+title = "Write the new version into gen/"
+args = { entrypoint = "scripts.release:assets" }

@@ -1,0 +1,2 @@
+# ROM data: never convert line endings.
+*.bin binary

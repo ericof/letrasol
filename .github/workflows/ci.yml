@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # The release workflow runs it on each tag before publishing.
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the run of the previous one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  python-version: "3.14"
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        # setup-uv has no major version tags since v8.
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ env.python-version }}
+
+      - name: Check formatting
+        run: uvx ruff@latest format --diff tools tests
+
+      - name: Check lint
+        if: ${{ success() || failure() }}
+        # Not --diff: it passes when a problem has no automatic fix.
+        run: uvx ruff@latest check --no-fix tools tests
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ env.python-version }}
+
+      - name: Run the tests and check gen/
+        run: make check
+
+  rom:
+    name: Build the ROM
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Checkout MSXgl
+        uses: actions/checkout@v7
+        with:
+          repository: aoineko-fr/MSXgl
+          # The version this project was last built with.
+          ref: 2a9fffb5a02fc2e9a9fd00b228de2a047a5dbadd
+          path: MSXgl
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ env.python-version }}
+
+      - name: Make the MSXgl tools executable
+        run: chmod -R u+x MSXgl/tools
+
+      - name: Build
+        run: make setup build MSXGL=MSXgl
+
+      - name: Upload the ROM
+        uses: actions/upload-artifact@v7
+        with:
+          name: letrasol.rom
+          path: emul/rom/letrasol.rom
+          if-no-files-found: error
+
+  pages:
+    name: Pages
+    needs: [lint, test, rom]
+    # Not for pull requests, nor when Release runs this for a tag.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

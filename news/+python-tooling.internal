@@ -1,0 +1,1 @@
+Added a uv virtual environment, `make format` and `make lint` for the Python code, towncrier news fragments, and CI that lints, tests, checks the changelog and builds the ROM. `make release` cuts a release with repoplone, and pushing its tag publishes the ROM as a GitHub release. A GitHub Pages site lets anyone play each release, and the latest build of main, in WebMSX. @ericof

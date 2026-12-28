@@ -1,0 +1,61 @@
+name: Pages
+
+# The site where LETRASOL can be played in WebMSX: the ROM of the latest commit
+# on main, and every release. WebMSX needs a public address for a ROM, and CI's
+# artifacts need a login to download.
+# CI calls this after a push to main, and Release after publishing.
+on:
+  workflow_call:
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    # One deployment at a time, and never cancel one halfway.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Download the ROM of this commit
+        uses: actions/download-artifact@v8
+        with:
+          name: letrasol.rom
+          path: site/main
+
+      - name: Download the released ROMs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' |
+            while IFS= read -r tag; do
+              gh release download "$tag" --pattern letrasol.rom --dir "site/$tag"
+            done
+
+      - name: Write the index
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python3 tools/pages.py site "$BASE_URL" "$GITHUB_SHA"
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@v5

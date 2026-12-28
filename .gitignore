@@ -1,0 +1,12 @@
+# Build output
+/out/
+/emul/
+/letrasol_rawdef.h
+
+# Local settings and tools
+/local.mk
+/.msxdevstudio/
+/.venv/
+__pycache__/
+.*_cache/
+.DS_Store
