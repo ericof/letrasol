@@ -12,6 +12,15 @@ dev = [
     "pillow>=12.0.0",
     "pytest>=9.0.2",
 ]
+docs = [
+    "furo>=2025.12.19",
+    "myst-parser>=5.2.1",
+    "sphinx>=9.2.0",
+    "sphinx-autobuild>=2025.8.25",
+    "sphinx-copybutton>=0.5.2",
+    "sphinx-design>=0.8.0",
+    "sphinxext-opengraph>=0.13.0",
+]
 
 [tool.uv]
 package = false
@@ -114,3 +123,5 @@ preview = true
 "tests/*" = ["S101", "S603"]
 # Scenery drawn from fixed seeds, and one check of its own result.
 "tools/art.py" = ["S101", "S311"]
+# Runs openMSX, named on the command line by `make screenshots`.
+"tools/screenshots.py" = ["S603"]

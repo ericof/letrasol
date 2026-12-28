@@ -21,7 +21,7 @@ VENV_FOLDER  := .venv
 PYTHON       ?= uv run --quiet python
 RUFF         ?= uvx ruff@latest
 # What `make format` and `make lint` look at.
-PYTHON_FILES := tools tests
+PYTHON_FILES := tools tests docs/conf.py
 # The game's version.
 VERSION      := $(shell cat version.txt)
 # Cuts releases. Pinned: 2.x is in alpha.
@@ -58,7 +58,7 @@ msxgl:
 
 .PHONY: clean
 clean: ## Remove everything the build makes, except gen/
-	rm -rf out emul letrasol_rawdef.h
+	rm -rf out emul letrasol_rawdef.h docs/_build docs/_generated
 
 .PHONY: clean-venv
 clean-venv: ## Remove the Python virtual environment and caches
@@ -95,6 +95,30 @@ release: ## Cut a release: version, gen/, changelog, commit and tag (ARGS=--dry-
 .PHONY: design
 design: $(VENV_FOLDER) ## Redraw the mock-ups in docs/design
 	@$(PYTHON) tools/art.py
+
+.PHONY: screenshots
+screenshots: build ## Play the ROM in openMSX and retake the pictures in docs/_static/screens
+	@$(PYTHON) tools/screenshots.py "$(OPENMSX)" out/letrasol.map $(ROM)
+
+############################################
+# Documentation
+############################################
+DOCS_DIR      := docs
+DOCS_BUILDDIR := docs/_build
+# Sphinx, from the docs dependency group.
+SPHINX        := uv run --quiet --group docs
+
+.PHONY: docs
+docs: $(VENV_FOLDER) ## Build the documentation site in docs/_build/html (warnings are errors)
+	@$(SPHINX) sphinx-build -W --keep-going -b html $(DOCS_DIR) $(DOCS_BUILDDIR)/html
+
+.PHONY: docs-live
+docs-live: $(VENV_FOLDER) ## Rebuild the documentation on each change, with live reload in the browser
+	@$(SPHINX) sphinx-autobuild --port 8050 -b html $(DOCS_DIR) $(DOCS_BUILDDIR)/html
+
+.PHONY: docs-linkcheck
+docs-linkcheck: $(VENV_FOLDER) ## Check that the documentation's links resolve
+	@$(SPHINX) sphinx-build -b linkcheck $(DOCS_DIR) $(DOCS_BUILDDIR)/linkcheck
 
 ############################################
 # QA

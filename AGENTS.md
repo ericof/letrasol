@@ -9,6 +9,8 @@ A word game for the MSX2 in C (SDCC, MSXgl), with Python tools for the data.
 - `make build`: build the ROM and check its contents
 - `make run`: play it in openMSX
 - `make assets`: after editing `tools/art.py`, `data/` or `files.rawFiles` in `letrasol.msxproj`
+- `make docs`: build the documentation site with Sphinx; warnings are errors. `make docs-live` rebuilds it while you write
+- `make screenshots`: after a change that shows on the screen, retake the pictures in `docs/_static/screens/` in openMSX
 - `make release`: Érico's to run. It sets `version.txt`, runs `make assets`, builds the changelog, commits and tags. Pushing the tag publishes the ROM
 
 ## Rules

@@ -1,0 +1,143 @@
+"""Take the documentation's screenshots and animations in openMSX.
+
+    python tools/screenshots.py OPENMSX out/letrasol.map emul/rom/letrasol.rom
+
+Plays the ROM with tools/screenshots.tcl, then writes docs/_static/screens/:
+the still pictures as PNG, title.gif and round.gif from the frames taken
+during the logo animation and an English round, and the logo and the L tile
+cut from the title, for the site's logo and icon. Run it through
+`make screenshots`, after any change that shows on the screen.
+"""
+
+from pathlib import Path
+from PIL import Image
+
+import art
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs/_static/screens"
+MACHINE = "C-BIOS_MSX2"
+STILLS = ("title", "about", "game", "win", "lose", "game-es")
+# Frames per second, as tools/screenshots.tcl takes them.
+ANIMATIONS = {"title": 10, "round": 8}
+# The round ends on the win screen, which stays a while before it starts again.
+HOLD_MS = 2500
+# The MSX screen in a raw screenshot, without the border around it.
+SCREEN = (32, 14, 32 + 256, 14 + 212)
+
+
+def logo_boxes():
+    """The whole logo and its first tile, as (left, top, right, bottom) boxes."""
+    shadow, margin = 3, 3
+
+    def right_of(word, x):
+        return x + (len(word) - 1) * art.LOGO_PITCH + art.LOGO_W + shadow
+
+    (_, x, y), (_, _, last_y) = art.LOGO
+    left, top = x - margin, y - margin
+    right = max(right_of(word, wx) for word, wx, _ in art.LOGO) + margin
+    bottom = last_y + art.LOGO_H + shadow + margin
+    # The next tile starts close to the first one: no margin on that side.
+    tile = (left, top, x + art.LOGO_W + shadow, bottom - (last_y - y))
+    return (left, top, right, bottom), tile
+
+
+def square(image):
+    """The image in the middle of a transparent square."""
+    side = max(image.size)
+    out = Image.new("RGBA", (side, side))
+    out.paste(image, ((side - image.width) // 2, (side - image.height) // 2))
+    return out
+
+
+def symbol(map_text, name):
+    """The address of a public symbol in SDCC's map, as 0x hex."""
+    match = re.search(rf"^\s+([0-9A-F]{{8}})\s+{re.escape(name)}\s", map_text, re.M)
+    if not match:
+        sys.exit(f"{name} is not in the map. Run `make build` first.")
+    return f"0x{int(match[1], 16):04X}"
+
+
+def screen(path):
+    """A raw screenshot, cut to the MSX screen."""
+    return Image.open(path).convert("RGB").crop(SCREEN)
+
+
+def animation(frames, fps, hold_last):
+    """Frames as (images, durations in ms): runs of equal frames are merged."""
+    images, durations = [], []
+    for path in frames:
+        image = screen(path)
+        if images and image.tobytes() == images[-1].tobytes():
+            durations[-1] += 1000 // fps
+            continue
+        images.append(image)
+        durations.append(1000 // fps)
+    if hold_last:
+        durations[-1] = max(durations[-1], HOLD_MS)
+    return images, durations
+
+
+def save_gif(path, images, durations):
+    palette = [
+        image.quantize(colors=16, method=Image.Quantize.MEDIANCUT) for image in images
+    ]
+    palette[0].save(
+        path,
+        save_all=True,
+        append_images=palette[1:],
+        duration=durations,
+        loop=0,
+        optimize=True,
+        disposal=1,
+    )
+
+
+def main():
+    openmsx, map_path, rom = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+    breakpoint_at = symbol(map_path.read_text(), "_Lexicon_GetAnswer")
+    OUT.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as shots:
+        env = os.environ | {
+            "LETRASOL_SHOTS": shots,
+            "LETRASOL_ANSWER_BP": breakpoint_at,
+        }
+        subprocess.run(
+            [
+                openmsx,
+                "-machine",
+                MACHINE,
+                "-carta",
+                str(rom),
+                "-romtype",
+                "ascii8",
+                "-script",
+                str(ROOT / "tools/screenshots.tcl"),
+            ],
+            env=env,
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        shots = Path(shots)
+        for name in STILLS:
+            screen(shots / f"{name}.png").save(OUT / f"{name}.png", optimize=True)
+        title = Image.open(OUT / "title.png")
+        logo, icon = logo_boxes()
+        title.crop(logo).save(OUT / "logo.png", optimize=True)
+        square(title.crop(icon)).save(OUT / "icon.png", optimize=True)
+        for name, fps in ANIMATIONS.items():
+            frames = sorted(shots.glob(f"{name}-*.png"))
+            images, durations = animation(frames, fps, hold_last=name == "round")
+            save_gif(OUT / f"{name}.gif", images, durations)
+    for path in sorted(OUT.iterdir()):
+        print(f"{path.relative_to(ROOT)}: {path.stat().st_size // 1024} KB")
+
+
+if __name__ == "__main__":
+    main()
