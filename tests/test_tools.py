@@ -54,17 +54,21 @@ def test_night_leaves_the_interface_alone():
     ("version", "limit"),
     [("msx2", art.CREDIT_LIMIT), ("msx1", art_msx1.CREDIT_LIMIT)],
 )
-def test_title_credit_comes_from_the_texts(version, limit):
-    line = art.credit(version, limit)
-    assert f'{version} = "{line}"' in (ROOT / "data/text.toml").read_text("utf-8")
+def test_title_credits_come_from_the_texts(version, limit):
+    lines = art.credits_of(version, limit)
+    texts = (ROOT / "data/text.toml").read_text("utf-8")
+    assert lines and all(f'"{line}"' in texts for line in lines)
+    code, head = build_assets.credits_text(version, limit)
+    assert f"#define CREDIT_COUNT          {len(lines)}\n" in head
+    assert all(f"// {line}\n" in code for line in lines)
     with pytest.raises(SystemExit, match="fit"):
-        art.credit(version, len(line) - 1)
+        art.credits_of(version, max(map(len, lines)) - 1)
 
 
-def test_title_credit_needs_glyphs(monkeypatch):
+def test_title_credits_need_glyphs(monkeypatch):
     monkeypatch.delitem(art.FONT, "M")
-    with pytest.raises(SystemExit, match=r"no glyph for \['M'\]"):
-        art.credit("msx2", art.CREDIT_LIMIT)
+    with pytest.raises(SystemExit, match=r"line 1: no glyph for \['M'\]"):
+        art.credits_of("msx2", art.CREDIT_LIMIT)
 
 
 def test_logo_fits_its_page():

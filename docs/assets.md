@@ -30,7 +30,7 @@ Use capitals. The tool checks two things and tells you what to fix:
 
 `won` and `lost` use the big font, which has only A to Z, Ñ, `!` and `¡`.
 
-`[title]` has the line at the bottom of the title: `msx2` for the MSX2 version, up to 40 characters, and `msx1` for the MSX1 version, up to 26. It is part of the title picture, so run `make design` as well after changing it.
+`[title]` has the lines for the bottom of the title: `msx2` for the MSX2 version, up to 40 characters each, and `msx1` for the MSX1 version, up to 26. The title shows another line each time, in the order of the list. A cartridge remembers nothing when the power goes off, so the first line depends on the seconds of the MSX2's clock. The mock-ups show the first line of each list.
 
 The `[about]` section is in English only: the music button's ON and OFF, and the lines of the About page. A line holds 38 characters. `# ` makes a heading, and `[green] `, `[yellow] ` or `[grey] ` puts a square of that colour before the line, which leaves room for 35.
 

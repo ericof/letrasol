@@ -407,19 +407,24 @@ BUTTON_LABELS = (("F1", "♪"), ("F2", "ABOUT"))
 MUSIC_STATE_X = BUTTON_X[0] + 4 + 5 * 6
 
 
+# The bottom line. The game draws it, because it is another one each time.
+CREDIT_Y = 196
 CREDIT_LIMIT = 40  # characters of 6 pixels, with a margin
 
 
-def credit(version, limit):
-    """The line at the bottom of the title: "msx2" or "msx1", in data/text.toml."""
+def credits_of(version, limit):
+    """The lines for the bottom of the title: "msx2" or "msx1", in data/text.toml."""
     path = Path(__file__).resolve().parent.parent / "data/text.toml"
-    line = tomllib.loads(path.read_text(encoding="utf-8"))["title"][version]
-    where = f"data/text.toml, [title] {version}"
-    if len(line) > limit:
-        sys.exit(f"{where}: {len(line)} characters, but only {limit} fit.")
-    if bad := sorted(set(line) - set(FONT) - set(ACCENTS) - {" "}):
-        sys.exit(f"{where}: no glyph for {bad}. Add it to tools/art.py.")
-    return line
+    lines = tomllib.loads(path.read_text(encoding="utf-8"))["title"][version]
+    if not lines:
+        sys.exit(f"data/text.toml, [title] {version}: at least one line is needed.")
+    for n, line in enumerate(lines, 1):
+        where = f"data/text.toml, [title] {version}, line {n}"
+        if len(line) > limit:
+            sys.exit(f"{where}: {len(line)} characters, but only {limit} fit.")
+        if bad := sorted(set(line) - set(FONT) - set(ACCENTS) - {" "}):
+            sys.exit(f"{where}: no glyph for {bad}. Add it to tools/art.py.")
+    return lines
 
 
 def title_screen(lang=None):
@@ -446,9 +451,9 @@ def title_screen(lang=None):
         text(x + 4 + (len(key) + 1) * 6, BUTTON_Y + 4, name, WHITE)
     if lang is not None:
         text(MUSIC_STATE_X, BUTTON_Y + 4, "ON", WHITE)
-    line = credit("msx2", CREDIT_LIMIT)
-    centred(197, line, DARK)
-    centred(196, line, WHITE)
+        line = credits_of("msx2", CREDIT_LIMIT)[0]
+        centred(CREDIT_Y + 1, line, DARK)
+        centred(CREDIT_Y, line, WHITE)
 
 
 PX, PY, PW, PH = 28, 160, 200, 48

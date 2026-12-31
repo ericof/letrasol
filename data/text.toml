@@ -37,10 +37,19 @@ again = "ENTER: NUEVA PALABRA"
 unknown = "NO LA CONOZCO"
 short = "5 LETRAS"
 
-# The line at the bottom of the title, in each version of the game.
+# The line at the bottom of the title, in each version of the game. The title
+# shows another one each time, in this order.
 [title]
-msx2 = "MADE BY ERICO ANDREI"
-msx1 = "MADE WITH MSXDEVSTUDIO"
+msx2 = [
+    "MADE BY ERICO ANDREI",
+    "MADE WITH MSXGL",
+    "MADE WITH MSXDEVSTUDIO",
+]
+msx1 = [
+    "MADE WITH MSXDEVSTUDIO",
+    "MADE BY ERICO ANDREI",
+    "MADE WITH MSXGL",
+]
 
 # In English only: the title's music button and the About page (F2).
 # On the page, "# " starts a heading, and "[green] ", "[yellow] " or "[grey] "

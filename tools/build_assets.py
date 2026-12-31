@@ -280,6 +280,21 @@ def about_text(table, version):
     return "".join(out), head
 
 
+def credits_text(version, limit):
+    """The lines for the bottom of the title as C, then the declarations."""
+    names, out = [], []
+    for n, line in enumerate(art.credits_of(version, limit)):
+        names.append(f"s_credit_{n}")
+        out.append("static " + c_array(names[-1], encode(line, "[title]"), line))
+    out.append(f"const u8* const g_Credits[CREDIT_COUNT] = {{ {', '.join(names)} }};\n")
+    head = (
+        "\n// The lines at the bottom of the title: another one each time.\n"
+        + f"#define CREDIT_COUNT          {len(names)}\n"
+        + "extern const u8* const g_Credits[CREDIT_COUNT];\n"
+    )
+    return "".join(out), head
+
+
 def text_files():
     table = tomllib.loads((ROOT / "data/text.toml").read_text(encoding="utf-8"))
     out = [BANNER, '#include "../src/platform.h"\n#include "text.h"\n\n']
@@ -320,8 +335,9 @@ def text_files():
     )
     version = game_version((ROOT / "version.txt").read_text(encoding="utf-8").strip())
     about, about_head = about_text(table["about"], version)
-    out.append("\n" + about)
-    return {"text.c": "".join(out), "text.h": head + about_head}
+    credit, credit_head = credits_text("msx2", art.CREDIT_LIMIT)
+    out.append("\n" + about + "\n" + credit)
+    return {"text.c": "".join(out), "text.h": head + about_head + credit_head}
 
 
 def atlas_header():
@@ -366,6 +382,7 @@ def atlas_header():
         "BUTTON_MUSIC_X": art.BUTTON_X[0],
         "BUTTON_ABOUT_X": art.BUTTON_X[1],
         "MUSIC_STATE_X": art.MUSIC_STATE_X,
+        "CREDIT_Y": art.CREDIT_Y,
     }
     lines = [
         BANNER,

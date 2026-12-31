@@ -69,3 +69,8 @@ static const u8 s_about_16[] = { 16, 18, 4, 19, 19, 254, 0, 13, 25, 254, 10, 4, 
 const u8* const g_About[ABOUT_LINES] = { s_about_0, s_about_1, s_about_2, s_about_3, s_about_4, s_about_5, s_about_6, s_about_7, s_about_8, s_about_9, s_about_10, s_about_11, s_about_12, s_about_13, s_about_14, s_about_15, s_about_16 };
 const u8 g_AboutInk[] = { 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0 };
 const u8 g_AboutSquare[] = { 0, 0, 0, 0, 3, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+static const u8 s_credit_0[] = { 12, 0, 3, 4, 254, 1, 25, 254, 4, 18, 8, 2, 15, 254, 0, 13, 3, 18, 4, 8, 255 };  // MADE BY ERICO ANDREI
+static const u8 s_credit_1[] = { 12, 0, 3, 4, 254, 23, 8, 20, 7, 254, 12, 19, 24, 6, 11, 255 };  // MADE WITH MSXGL
+static const u8 s_credit_2[] = { 12, 0, 3, 4, 254, 23, 8, 20, 7, 254, 12, 19, 24, 3, 4, 22, 19, 20, 21, 3, 8, 15, 255 };  // MADE WITH MSXDEVSTUDIO
+const u8* const g_Credits[CREDIT_COUNT] = { s_credit_0, s_credit_1, s_credit_2 };

@@ -26,11 +26,34 @@
 static bool s_Loaded; // the atlas and the background are in video memory
 static Stats s_Stats; // kept while the machine is on; see docs/roadmap.md, step 5
 static u16 s_Random;
+static u8 s_Credit; // the line at the bottom of the title
+
+// The clock chip that every MSX2 has: a register is chosen, then read or written.
+__sfr __at(0xB4) s_ClockRegister;
+__sfr __at(0xB5) s_ClockData;
+#define CLOCK_SECONDS 0
+#define CLOCK_MODE    13
+#define CLOCK_BLOCK   0x03 // of the mode: block 0 is the time
+
+// The units of the seconds, 0 to 9: the only thing that differs from one
+// power-on to the next. The clock keeps its mode, and so keeps running.
+static u8 ClockSeconds(void)
+{
+	s_ClockRegister = CLOCK_MODE;
+	u8 mode = s_ClockData & 0x0F;
+	s_ClockData = mode & ~CLOCK_BLOCK;
+	s_ClockRegister = CLOCK_SECONDS;
+	u8 seconds = s_ClockData & 0x0F;
+	s_ClockRegister = CLOCK_MODE;
+	s_ClockData = mode;
+	return seconds;
+}
 
 void Screens_Initialize(void)
 {
 	s_Loaded = FALSE;
 	s_Random = g_JIFFY;
+	s_Credit = ClockSeconds() % CREDIT_COUNT;
 	s_Stats.played = s_Stats.wins = 0;
 	s_Stats.streak = s_Stats.best = 0;
 }
@@ -120,9 +143,25 @@ static void LoadPicture(u8 segment, u8 page, u8 lines, u8* progress)
 // Lines 128 to 191 of the title picture, where the buttons are.
 #define SEG_TITLE_BUTTONS (SEG_TITLE + 2)
 
+static u8 CentredX(const u8* text, u8 glyph_width)
+{
+	return 128 - (Video_TextLength(text) * glyph_width) / 2;
+}
+
+static void DrawCredit(void)
+{
+	const u8* line = g_Credits[s_Credit];
+	u8 x = CentredX(line, ATLAS_SMALL_W);
+	Video_Text(x, (u8)(CREDIT_Y + 1), line, INK_DARK);
+	Video_Text(x, (u8)CREDIT_Y, line, INK_WHITE);
+}
+
 u8 Screens_Title(void)
 {
 	u8 focus = LANG_EN;
+
+	if (++s_Credit == CREDIT_COUNT)
+		s_Credit = 0;
 
 	for (;;) // once, and again after each visit to the About page
 	{
@@ -144,6 +183,7 @@ u8 Screens_Title(void)
 			// The tiles give way to the buttons under them.
 			Video_LoadLines(SEG_TITLE_BUTTONS, PAGE_SCREEN, 128, BUTTON_Y + BUTTON_H - 128);
 		}
+		DrawCredit();
 		bool music = Music_IsOn();
 		DrawButton(FOCUS_MUSIC, focus == FOCUS_MUSIC);
 		DrawButton(FOCUS_ABOUT, focus == FOCUS_ABOUT);
@@ -291,11 +331,6 @@ static u8* AppendNumber(u8* to, u16 value)
 	while (count)
 		*to++ = GLYPH_DIGIT_0 + digits[--count];
 	return to;
-}
-
-static u8 CentredX(const u8* text, u8 glyph_width)
-{
-	return 128 - (Video_TextLength(text) * glyph_width) / 2;
 }
 
 static void ShowWin(u8 language)
