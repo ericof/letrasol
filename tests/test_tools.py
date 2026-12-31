@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import art
+import art_msx1
 import build_assets
 import json
 import music
@@ -47,6 +48,23 @@ def test_palette_fits_the_vdp(night):
 
 def test_night_leaves_the_interface_alone():
     assert art.palette(True)[:6] == art.palette(False)[:6]
+
+
+@pytest.mark.parametrize(
+    ("version", "limit"),
+    [("msx2", art.CREDIT_LIMIT), ("msx1", art_msx1.CREDIT_LIMIT)],
+)
+def test_title_credit_comes_from_the_texts(version, limit):
+    line = art.credit(version, limit)
+    assert f'{version} = "{line}"' in (ROOT / "data/text.toml").read_text("utf-8")
+    with pytest.raises(SystemExit, match="fit"):
+        art.credit(version, len(line) - 1)
+
+
+def test_title_credit_needs_glyphs(monkeypatch):
+    monkeypatch.delitem(art.FONT, "M")
+    with pytest.raises(SystemExit, match=r"no glyph for \['M'\]"):
+        art.credit("msx2", art.CREDIT_LIMIT)
 
 
 def test_logo_fits_its_page():

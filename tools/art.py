@@ -9,6 +9,8 @@ from pathlib import Path
 
 import math
 import random
+import sys
+import tomllib
 
 
 W, H = 256, 212
@@ -405,6 +407,21 @@ BUTTON_LABELS = (("F1", "♪"), ("F2", "ABOUT"))
 MUSIC_STATE_X = BUTTON_X[0] + 4 + 5 * 6
 
 
+CREDIT_LIMIT = 40  # characters of 6 pixels, with a margin
+
+
+def credit(version, limit):
+    """The line at the bottom of the title: "msx2" or "msx1", in data/text.toml."""
+    path = Path(__file__).resolve().parent.parent / "data/text.toml"
+    line = tomllib.loads(path.read_text(encoding="utf-8"))["title"][version]
+    where = f"data/text.toml, [title] {version}"
+    if len(line) > limit:
+        sys.exit(f"{where}: {len(line)} characters, but only {limit} fit.")
+    if bad := sorted(set(line) - set(FONT) - set(ACCENTS) - {" "}):
+        sys.exit(f"{where}: no glyph for {bad}. Add it to tools/art.py.")
+    return line
+
+
 def title_screen(lang=None):
     """`lang=None` is the ROM picture: the game draws the rest itself."""
     background()
@@ -429,8 +446,9 @@ def title_screen(lang=None):
         text(x + 4 + (len(key) + 1) * 6, BUTTON_Y + 4, name, WHITE)
     if lang is not None:
         text(MUSIC_STATE_X, BUTTON_Y + 4, "ON", WHITE)
-    centred(197, "MADE BY ERICO ANDREI", DARK)
-    centred(196, "MADE BY ERICO ANDREI", WHITE)
+    line = credit("msx2", CREDIT_LIMIT)
+    centred(197, line, DARK)
+    centred(196, line, WHITE)
 
 
 PX, PY, PW, PH = 28, 160, 200, 48

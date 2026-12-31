@@ -273,6 +273,9 @@ def header(lang, count, ink=WHITE):
     glyphs(230, 5, count, ink)
 
 
+CREDIT_LIMIT = 26  # characters of 6 pixels, in a black band 160 wide
+
+
 def title(lang=None):
     """`lang=None` is the picture on the disk: the game marks the language."""
     scenery()
@@ -309,7 +312,7 @@ def title(lang=None):
         glyphs(80, y + 4, str(i + 1), BLACK if on else DYELLOW)
         glyphs(98, y + 4, name, BLACK if on else WHITE)
     rect(48, 176, 160, 16, BLACK)
-    centred(180, "MADE WITH MSXDEVSTUDIO", GREY)
+    centred(180, art.credit("msx1", CREDIT_LIMIT), GREY)
 
 
 def game(lang):

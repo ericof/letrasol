@@ -37,6 +37,11 @@ again = "ENTER: NUEVA PALABRA"
 unknown = "NO LA CONOZCO"
 short = "5 LETRAS"
 
+# The line at the bottom of the title, in each version of the game.
+[title]
+msx2 = "MADE BY ERICO ANDREI"
+msx1 = "MADE WITH MSXDEVSTUDIO"
+
 # In English only: the title's music button and the About page (F2).
 # On the page, "# " starts a heading, and "[green] ", "[yellow] " or "[grey] "
 # puts a square of that colour before the line. "{version}" becomes the
