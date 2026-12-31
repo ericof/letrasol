@@ -31,6 +31,7 @@ Win and the sun shines; lose and night falls.
 :::{div} ls-small
 Latest release, for any MSX2 emulator or a flash cartridge.
 Curious about what comes next? Try the [development build](https://webmsx.org/?MACHINE=MSX2&ROM=https://ericof.github.io/letrasol/main/letrasol.rom&CARTRIDGE1_FORMAT=ASCII8).
+A [version for the MSX1](play/install.md#which-version) is being made.
 :::
 
 ::::
@@ -132,4 +133,5 @@ getting-started
 assets
 words
 roadmap
+msx1-plan
 ```

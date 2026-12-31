@@ -514,24 +514,25 @@ def build():
     return {k: v.encode("utf-8") if isinstance(v, str) else v for k, v in files.items()}
 
 
-def main():
-    out, check = ROOT / "gen", "--check" in sys.argv[1:]
-    out.mkdir(exist_ok=True)
+def update(out, files, check):
+    """Write the files that changed to `out`, or with `check` fail if any did."""
+    out.mkdir(parents=True, exist_ok=True)
+    folder = out.relative_to(ROOT)
     stale = []
-    for name, data in build().items():
+    for name, data in files.items():
         path = out / name
         if path.exists() and path.read_bytes() == data:
             continue  # keep the timestamp, so MSXgl does not recompile for nothing
-        stale.append(name)
+        stale.append(f"{folder}/{name}")
         if not check:
             path.write_bytes(data)
     if check and stale:
-        sys.exit("Out of date: gen/" + ", gen/".join(stale) + ". Run `make assets`.")
-    print(
-        "gen/ is up to date."
-        if not stale
-        else "Wrote gen/" + ", gen/".join(stale) + "."
-    )
+        sys.exit("Out of date: " + ", ".join(stale) + ". Run `make assets`.")
+    print(f"Wrote {', '.join(stale)}." if stale else f"{folder}/ is up to date.")
+
+
+def main():
+    update(ROOT / "gen", build(), "--check" in sys.argv[1:])
 
 
 if __name__ == "__main__":

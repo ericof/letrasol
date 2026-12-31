@@ -68,8 +68,9 @@ clean-venv: ## Remove the Python virtual environment and caches
 # Game
 ############################################
 .PHONY: assets
-assets: $(VENV_FOLDER) ## Rebuild gen/ from the artwork, texts and word lists
+assets: $(VENV_FOLDER) ## Rebuild gen/ and msx1/gen/ from the artwork, texts and word lists
 	@$(PYTHON) tools/build_assets.py
+	@$(PYTHON) tools/build_msx1.py
 
 .PHONY: build
 build: msxgl assets ## Build the ROM
@@ -95,6 +96,7 @@ release: ## Cut a release: version, gen/, changelog, commit and tag (ARGS=--dry-
 .PHONY: design
 design: $(VENV_FOLDER) ## Redraw the mock-ups in docs/design
 	@$(PYTHON) tools/art.py
+	@$(PYTHON) tools/art_msx1.py
 
 .PHONY: screenshots
 screenshots: build ## Play the ROM in openMSX and retake the pictures in docs/_static/screens
@@ -137,5 +139,6 @@ test: $(VENV_FOLDER) ## Test the rules, the word lists and the tools on this com
 	@$(PYTHON) -m pytest -q
 
 .PHONY: check
-check: test ## Test, and confirm that gen/ is up to date
+check: test ## Test, and confirm that gen/ and msx1/gen/ are up to date
 	@$(PYTHON) tools/build_assets.py --check
+	@$(PYTHON) tools/build_msx1.py --check

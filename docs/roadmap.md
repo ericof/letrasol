@@ -50,6 +50,10 @@ What `docs/design/title-animation.gif` shows, in `src/logo.c`. The menu answers 
 - A test on a real MSX2
 - A licence, and a last search that the name is free
 
+## 8. A version for the MSX1
+
+It has a plan of its own, in phases: [LETRASOL for MSX1](msx1-plan.md). Phase 1, the pictures and the words, is done.
+
 ## Later
 
 A word of the day from the clock chip, a chart of wins by number of guesses, more languages.

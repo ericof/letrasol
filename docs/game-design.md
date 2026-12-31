@@ -111,6 +111,45 @@ The music is a medley of short themes from Antonio Vivaldi's *The Four Seasons* 
 
 The sound effects (a key, a tile turning, an error, a win and a loss) are in `data/effects.sfx.json`, a file that MSXDEVStudio's effects editor opens. Both play from the screen interrupt, at the same tempo on 50 Hz and 60 Hz machines.
 
+## The MSX1 version
+
+A version for the MSX1 is [being made](msx1-plan.md). These are mock-ups, drawn by `tools/art_msx1.py` under the rules of that machine's SCREEN 2: 256 × 192 pixels, 15 fixed colours, and only two colours in each strip of 8 × 1 pixels.
+
+::::{grid} 2
+:gutter: 2
+
+:::{grid-item}
+```{image} design/msx1/en/title.png
+:alt: MSX1 mock-up of the title screen.
+:class: pixel
+```
+:::
+
+:::{grid-item}
+```{image} design/msx1/en/game.png
+:alt: MSX1 mock-up of a round in progress.
+:class: pixel
+```
+:::
+
+:::{grid-item}
+```{image} design/msx1/en/win.png
+:alt: MSX1 mock-up of a won round.
+:class: pixel
+```
+:::
+
+:::{grid-item}
+```{image} design/msx1/en/lose.png
+:alt: MSX1 mock-up of a lost round at night.
+:class: pixel
+```
+:::
+
+::::
+
+An MSX1 has no palette to fade, so night falls line by line: the game looks up each strip's night colour and writes it, going around the tiles already played. The tiles are 22 pixels wide in a cell of 24, so that the letter, the tile and the sky never meet in one strip.
+
 ## Why it is built this way
 
 The choices that would be hard to change, such as SCREEN 5 on an ASCII-8 cartridge, reading the keyboard through the BIOS, or versions named by date, are in [Decisions](decisions/README.md). How the code fits together is in [How it works](architecture.md).

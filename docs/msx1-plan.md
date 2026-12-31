@@ -1,0 +1,259 @@
+# LETRASOL for MSX1: implementation plan
+
+This plan is written for Claude Code. Do one phase at a time. At the end of each, run its checks, commit, and stop for Érico to look at the result.
+
+## Goal
+
+A version of LETRASOL for a plain MSX1 with 64 KB of RAM and a disk drive. One disk holds English, Portuguese and Spanish. It should look as good as an MSX1 can.
+
+**Reference pictures:** `docs/design/msx1/`. **Working example of the hard effects:** `prototypes/msx1/`.
+
+## Read first
+
+1. `CLAUDE.md` and `docs/architecture.md`: the project's rules, which all apply here.
+2. `prototypes/msx1/README.md`, then `src/main.c` and `export.py` there.
+3. `tools/art_msx1.py`: how the pictures obey the hardware.
+
+## Decisions for Érico
+
+Use the default if there is no answer. Ask again before phase 8 for the first one.
+
+| Question | Default |
+|---|---|
+| How does the released disk start? `MSXDOS.SYS` and `COMMAND.COM` belong to Microsoft | MSX-DOS during development; decide in phase 8 |
+| Disk size | 720 KB, but keep the files under 340 KB so that a 360 KB disk stays possible |
+| Joystick in the first release? | Yes, in phase 5 |
+
+## What is already proven
+
+Measured in WebMSX on emulated MSX1 machines. Nothing here has run on real hardware or in openMSX.
+
+- Tiles flip with no colour clash: a row takes 38 frames, the best possible.
+- Night falls line by line around played tiles: 96 frames, the best possible.
+- Drawing one tile takes 0.62 of a frame at 60 Hz. The first version took 2.2, because it did arithmetic for each line. **Look things up; do not compute them.**
+- The same program works as a cartridge and as an MSX-DOS program on a disk, at the same speed.
+- MSXgl can compile files outside the project folder, so `src/rules.c` can be shared: `"../src/rules"` in `ProjModules`.
+- Under MSX-DOS 1 with WebMSX's disk drive, programs can use 0100h to D606h: 53 KB. A machine with other disk hardware may offer less.
+
+## Hardware rules
+
+- SCREEN 2, 256x192. **Two colours in each strip of 8x1 pixels.** 15 fixed colours, no palette.
+- 32 sprites of 16x16, one colour each, **4 on a line**. Empty lines of a sprite count.
+- 16 KB of video memory: one screen only, with no second page to prepare things on.
+- While the screen is on, leave 29 cycles between bytes. MSXgl's `VDP_WriteVRAM_16K` does. Hand-written loops must too.
+- Disk access stops interrupts, and with them music and animation. **Never touch the disk during a round.**
+
+| Video memory | Use |
+|---|---|
+| 0000h to 17FFh | Patterns |
+| 1800h to 1AFFh | Names: 0 to 255, three times |
+| 1B00h to 1B7Fh | Sprite positions |
+| 2000h to 37FFh | Colours |
+| 3800h to 3FFFh | Sprite shapes |
+
+## The tile
+
+Do not change this layout without redoing the clash check.
+
+A cell is 24 pixels wide: three strips. The tile covers pixels 0 to 21 and the 10-pixel letter covers 6 to 15.
+
+| Strip | Contains |
+|---|---|
+| Left | Tile and letter; on the first and last lines, tile and sky |
+| Middle | Tile and letter |
+| Right | Tile and sky. Its pattern never changes |
+
+Tiles are 20 lines high, one every 22 lines, starting at line 19. Each line may have its own colour, which gives the light top and dark foot.
+
+## Memory budget
+
+| Part | Limit |
+|---|---|
+| Program and constant tables | 14 KB |
+| Words, one language | 22 KB |
+| Day colours, for the sky and nightfall | 6 KB |
+| Night tables | 0.5 KB |
+| Music and effects | 4 KB |
+| Variables and stack | 2.5 KB |
+| **Total** | **49 KB of 53** |
+
+The build must fail when a part passes its limit.
+
+## Layout
+
+```
+msx1/
+  project_config.js   Machine "1", Target "DOS1"
+  msxgl_config.h      start from prototypes/msx1
+  Makefile            build, run, clean; also called from the main one as msx1-build, msx1-run
+  src/                main, screens, board, video, disk, lexicon
+  gen/                made by tools/build_msx1.py, committed
+tools/build_msx1.py   pictures, texts and words for MSX1
+tests/test_msx1.py
+```
+
+Shared with the MSX2 version, not copied: `src/rules.c`, `src/controls.c` if it compiles unchanged, `data/`, `tools/words.py`, `tools/art.py`.
+
+---
+
+## Phase 1: pictures and words, on the computer only: done
+
+The files are in `msx1/gen/`: `TITLE.PAT`, `TITLE.COL`, `GAME.PAT`, `GAME.COL`, `GAME.DAY` with the day colour codes, `NIGHT.TAB` with the two night tables, and `WORDS.EN`, `.PT` and `.ES`. The far hills turn blue at night, which left no strip without an exact night colour. `strip` and `pack_words` in `tools/build_msx1.py` describe the formats.
+
+**Do**
+
+1. Write `tools/build_msx1.py`. Reuse the logic of `prototypes/msx1/export.py`. Extend `build_assets.py --check` or add the same option here.
+2. Write each picture as two files, patterns and colours, 6144 bytes each: `TITLE`, `GAME`. The game picture has an empty board, no language code and no count.
+3. Keep the prototype's codes in the day colours: `0x00` leave alone, `0xN0` change only the sky, anything else replace.
+4. Make night a lookup: two tables of 256 bytes, one for the sky (lines 0 to 117) and one for the sea, from day colour to night colour. In the prototype, 83 strips do not fit this, because the far hills share magenta with the sky but turn black. Give the hills a night colour of blue, or another day colour, until none are left.
+5. Write the words in the format below, one file per language.
+
+**Word file**
+
+| Part | Size |
+|---|---|
+| `L1` | 2 bytes |
+| Flags: bit 0 = refuse unknown words | 1 byte |
+| Number of words, number of answers | 2 + 2 bytes |
+| Index: for each first pair of letters, the offset of its words; plus one for the end | 730 x 2 bytes |
+| Words, in order | about 1.5 bytes each |
+| One bit per word: can it be an answer? | words / 8 bytes |
+
+The last three letters are a number from 0 to 19,682. Store the difference from the previous word of the same pair, or from 0 for the first. Below 128, use one byte. Otherwise use two: `0x80 | high`, then `low`.
+
+On a 4,389-word English list the differences take 1.55 bytes a word, and longer lists do better. With no `accepted.txt`, store only the answers and clear the flag.
+
+**Check**
+
+- A test unpacks every word file and gets back exactly the original lists.
+- A test finds that every strip of every picture has at most two colours, and that night is exact for every strip.
+- A test makes each language's words fit in 22 KB, and says how many words to remove if not.
+- All existing tests still pass.
+
+**Not now:** any code for the MSX.
+
+## Phase 2: the word search
+
+**Do**
+
+1. Write `msx1/src/lexicon.c` in plain C, with no MSX calls: `Lexicon_Accepts(data, letters)` and `Lexicon_GetAnswer(data, n, letters)`.
+2. To get answer `n`, walk the words and count the answer bits.
+
+**Check**
+
+- Host tests like those in `tests/test_rules.py`: every word is found, near misses are not, every answer comes back right. Include Ñ, the first and last words, and pairs with no words.
+
+**Not now:** speed. Measure it in phase 4.
+
+## Phase 3: load from disk and show
+
+**Do**
+
+1. Create the `msx1/` project for `DOS1`.
+2. Write `disk.c`: read a file into RAM, and read a file into video memory through a 512-byte buffer. MSX-DOS 1 has no file handles, so use the FCB functions in MSXgl's `dos.h`; `projects/samples/s_dos.c` shows them.
+3. Show the title: screen off, load patterns and colours, screen on.
+4. If a file is missing or cannot be read, return to text mode, name the file and wait for a key.
+5. At start, read the top of memory from address 0006h. Stop with a clear message if there is too little.
+
+**Check**
+
+- The title matches `docs/design/msx1/en/title.png`, apart from the selected language.
+- Rename a file: the message names it, and nothing crashes.
+- Start twice in a row without turning the machine off.
+
+**On a Mac:** MSXgl's disk image tool does not run. Use the folder `emul/dos1` as the disk, as `make rundisk` does in the prototype.
+
+## Phase 4: a full game
+
+**Do**
+
+1. Move the prototype's `DrawTile`, `FlipRow` and sprite set-up into `board.c` and `video.c`. Keep the lookup tables and the steady beat: wait for a moment in time, not for a delay after the work.
+2. Text: write 5x7 letters by changing patterns and colours. The black areas of the pictures are where text goes.
+3. Colour the keyboard after each guess. Only the colour table changes.
+4. Connect input, rules and words. The flow is the same as `src/screens.c`.
+
+**Check**
+
+- Play a win and a loss in English. Guess a word with a repeated letter.
+- A row still flips in 38 frames.
+- After Enter, the answer to "is this a word?" comes within 6 frames with a full word list.
+- Typing fast loses no letters.
+
+**Documentation**
+
+- Publish the development build of the MSX1 version beside the MSX2 one, and offer both on the site. First check how WebMSX opens a disk from an address, and that its MSX1 starts it.
+
+**Not now:** nightfall, confetti, sound, other languages.
+
+## Phase 5: languages and controls
+
+**Do**
+
+1. Language menu on the title. Load the words and texts of the chosen one while the title stays on the screen, and show progress.
+2. The Spanish keyboard has Ñ. Its middle row starts 8 pixels further left.
+3. A cursor sprite on the on-screen keyboard, moved by arrow keys or joystick.
+4. Esc returns to the title.
+
+**Check**
+
+- Play a round in each language. Change language five times in one session.
+- Play a whole round with only the joystick, including Ñ.
+
+## Phase 6: make it beautiful
+
+**Do**
+
+1. Nightfall on a loss, from the prototype, with the night tables of phase 1. Then the moon's craters and the stars.
+2. Daybreak before the next round, from the day colours in memory.
+3. Confetti on a win: 32 sprites with several scraps in each, falling at different speeds. Never more than 4 on a line: change the order of the sprites each frame if they meet.
+4. Glints moving on the sea: change a few colour bytes each frame.
+5. The title's letters flip as in `docs/design/title-animation.gif`, and SOL changes to moonlight.
+6. Remove the last flaw of the prototype: a tile sometimes shows half-drawn for a frame. Prepare the bytes first, then write them right after the vertical interrupt.
+
+**Check**
+
+- Nightfall stays at 96 frames, with the board half full and completely full.
+- Record a win and a loss at 60 and 50 Hz. No flicker, no half tiles.
+- The tile colours are still right after nightfall and daybreak.
+
+## Phase 7: sound and saved scores
+
+**Do**
+
+1. Sound effects, then one looping song, played from the vertical interrupt. Load both before the first round.
+2. Statistics per language: played, won, streak, best streak, and wins by number of guesses.
+3. Save them to `LETRASOL.SCO` when the player returns to the title, not after each round. Stop the music first.
+4. If the disk is write-protected or full, say so once and go on.
+
+**Check**
+
+- The song keeps its speed while tiles flip and night falls.
+- Scores survive a restart. The game works with a write-protected disk and with no score file.
+
+## Phase 8: release
+
+**Do**
+
+1. Settle how the disk starts. To avoid Microsoft's files, boot into Disk BASIC with an `AUTOEXEC.BAS` that loads the game. BASIC leaves much less memory, so the loader must switch in the RAM under the BASIC ROM. **Try this alone first**: it may not be worth it.
+2. Build the final disk image. On a Mac this needs a tool of its own; MSXgl includes the source of `msxtar`.
+3. Test on a real MSX1. The Gradiente Expert and Sharp Hotbit, with 64 KB, are the first targets.
+4. Record the licence of each word list.
+5. Attach the disk image to each release, next to `letrasol.rom`: `release.yml`, `pages.yml` and `tools/pages.py`.
+6. Let people choose. The home page, [Install and run](play/install.md), [Releases](play/releases.md) and the README each offer MSX2 and MSX1, to play in the browser or download. [How to play](play/how-to-play.md) says where the two differ. `make screenshots` takes pictures of both.
+
+**Check**
+
+- Boots on at least two real or emulated MSX1 models with different BIOSes, and on an MSX2.
+- The absent letters on the keyboard, dark blue on black, can be read on a real television. If not, use grey.
+- From the home page, someone who has never seen the project can start either version in the browser, and download either one.
+
+---
+
+## Rules for every phase
+
+- **Measure in frames.** Keep `g_Timing` or something like it. "It looks fine" is not a check.
+- **Test on two BIOSes.** Memory is not clean at power-on, and one BIOS may hide it. C-BIOS works for a cartridge build but cannot read disks.
+- Set every static variable in an `Initialize` function, even to zero.
+- Read MSXgl's output. It can print errors and still exit with 0.
+- Do not change the MSX2 game. If shared code must change, run `make check` and build both.
+- Do not guess MSXgl's function names. Look in `engine/src`.
