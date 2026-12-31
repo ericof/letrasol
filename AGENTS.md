@@ -19,7 +19,7 @@ A word game for the MSX2 in C (SDCC, MSXgl), with Python tools for the data.
 - Settings go in `letrasol.msxproj`. Make the same change in `project_config.js`: a test compares them.
 - Set every static variable in an `Initialize` function, even to zero. RAM is not cleared at power-on.
 - `u8` counters wrap at 256. Count down, or use `u16`, when a loop goes near 255.
-- `src/rules.c` and `src/lexicon.c` must stay free of MSX code. New logic there needs a test.
+- `src/rules.c`, `src/lexicon.c` and `msx1/src/lexicon.c` must stay free of MSX code. New logic there needs a test.
 - The program must end below A000h. Put large data in a ROM segment.
 - Check MSXgl's headers in `$(MSXGL)/engine/src` before using a function. Do not guess names.
 - MSXgl can print errors and still exit with 0. Read its output; `tools/check_rom.py` catches missing files.

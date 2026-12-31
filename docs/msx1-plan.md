@@ -132,7 +132,7 @@ On a 4,389-word English list the differences take 1.55 bytes a word, and longer 
 
 **Not now:** any code for the MSX.
 
-## Phase 2: the word search
+## Phase 2: the word search: done
 
 **Do**
 

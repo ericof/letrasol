@@ -4,6 +4,7 @@ from pathlib import Path
 
 import art_msx1
 import build_msx1
+import ctypes
 import pytest
 import random
 import words
@@ -133,6 +134,70 @@ def test_too_many_words_says_how_many_to_remove(tmp_path):
     fewer = random.Random(2).sample(many, len(many) - remove - remove // 5)  # noqa: S311
     data = build_msx1.pack_words(write_lists(tmp_path, fewer[:1], fewer))
     assert len(data) <= build_msx1.WORDS_LIMIT
+
+
+# The word search, in C
+
+
+@pytest.fixture(scope="session")
+def lib(compile_c):
+    lib = compile_c("msx1/src/lexicon.c")
+    lib.Lexicon_Accepts.restype = ctypes.c_bool
+    lib.Lexicon_Answers.restype = ctypes.c_uint16
+    return lib
+
+
+def accepts(lib, data, word):
+    return lib.Lexicon_Accepts(data, bytes(words.ALPHABET.index(ch) for ch in word))
+
+
+def all_answers(lib, data):
+    found = []
+    for n in range(lib.Lexicon_Answers(data)):
+        out = (ctypes.c_uint8 * 5)()
+        lib.Lexicon_GetAnswer(data, ctypes.c_uint16(n), out)
+        found.append("".join(words.ALPHABET[v] for v in out))
+    return found
+
+
+def neighbours(word):
+    """The words just before and just after, in the order of the list."""
+    for value in (words.code(word) - 1, words.code(word) + 1):
+        if 0 <= value < 27**5:
+            yield "".join(words.ALPHABET[value // 27**n % 27] for n in range(4, -1, -1))
+
+
+@pytest.mark.parametrize("corners", [("AAAAA", "ZZZZZ"), ("AAAAB", "ZZZZY")])
+def test_search(lib, tmp_path, corners):
+    """The first and last words there can be are in the list, or near misses."""
+    known = {*random_words(3000), *corners, "AAAET", "AAAEU", "NIÑOS", "ÑANDU"}
+    answers = sorted({*sorted(known)[::7], *corners, "ÑANDU"}, key=words.code)
+    data = build_msx1.pack_words(write_lists(tmp_path, answers, known))
+    assert all(accepts(lib, data, w) for w in known)
+    misses = {near for w in known for near in neighbours(w)} - known
+    assert len(misses) > 5000
+    assert not any(accepts(lib, data, w) for w in misses)
+    assert not accepts(lib, data, "NINOS")  # Ñ is not N
+    assert all_answers(lib, data) == answers
+
+
+def test_search_pairs_without_words(lib, tmp_path):
+    data = build_msx1.pack_words(write_lists(tmp_path, ["PRAIA"], ["PRATO"]))
+    assert accepts(lib, data, "PRAIA") and accepts(lib, data, "PRATO")
+    others = {f"{a}{b}AIA" for a in words.ALPHABET for b in words.ALPHABET}
+    assert not any(accepts(lib, data, w) for w in others - {"PRAIA"})
+
+
+def test_only_answers_accepts_anything(lib, tmp_path):
+    data = build_msx1.pack_words(write_lists(tmp_path, ["PRAIA"]))
+    assert accepts(lib, data, "XXXXX")
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_search_finds_every_answer_on_the_disk(lib, lang):
+    data = (ROOT / f"msx1/gen/WORDS.{lang.upper()}").read_bytes()
+    answers = words.read(ROOT / "data/words" / lang / "answers.txt")
+    assert all_answers(lib, data) == sorted(answers, key=words.code)
 
 
 # Pictures
