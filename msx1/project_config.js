@@ -9,9 +9,6 @@ DOSParseArg = false;
 CompileSkipOld = false;
 Optim = "Speed";
 
-// Everything in gen/disk/ goes on the disk. tools/check_msx1.py checks that it did.
-DiskFiles = require("fs").readdirSync("gen/disk").sort().map(name => `gen/disk/${name}`);
-
-// The folder emul/dos1 is the disk. MSXgl's tool for disk images does not run on
-// a Mac, and its failure would hide a real one.
+// The game is built as an MSX-DOS program, but the disk has no MSX-DOS:
+// tools/pack_msx1.py makes the disk, and boot/loader.asm starts the game.
 DskTool = "none";

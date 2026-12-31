@@ -11,27 +11,9 @@ static void Bios(u16 routine)
 	DOS_InterSlotCall(g_EXPTBL[0], routine);
 }
 
-static void WaitAndExit(void)
-{
-	DOS_StringOutput("\r\n\r\nPress any key.\r\n$");
-	Bios(R_KILBUF);
-	DOS_Call(DOS_DIRECT_INPUT);
-	DOS_Exit0();
-}
-
-void Stop_Quit(void)
-{
-	Sound_Finalize();
-	Disk_Finalize();
-	Bios(R_KILBUF);
-	Bios(R_INITXT);
-	DOS_Exit0();
-}
-
 void Stop_File(const c8* name, u8 problem)
 {
 	Sound_Finalize();
-	Disk_Finalize();
 	Bios(R_INITXT);
 	DOS_StringOutput(problem == DISK_MISSING ? "This disk has no file $" : "Cannot read the file $");
 	for (u8 i = 0; i < 11; ++i)
@@ -41,13 +23,8 @@ void Stop_File(const c8* name, u8 problem)
 		if (name[i] != ' ')
 			DOS_CharOutput(name[i]);
 	}
-	WaitAndExit();
-}
-
-void Stop_Memory(void)
-{
-	DOS_StringOutput("LETRASOL needs more free memory.\r\n\r\n"
-		"Hold CTRL while the computer starts:\r\n"
-		"it leaves out the second disk drive.$");
-	WaitAndExit();
+	DOS_StringOutput("\r\n\r\nPress any key to start again.\r\n$");
+	Bios(R_KILBUF);
+	DOS_Call(DOS_DIRECT_INPUT);
+	DOS_Exit0();
 }

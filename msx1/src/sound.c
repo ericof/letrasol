@@ -1,20 +1,19 @@
 #include "sound.h"
-#include "disk.h"
 #include "memory.h"
 #include "../../src/controls.h"
 #include "../../src/music.h"
 
-// Under MSX-DOS there is RAM at 0038h, with a jump to the handler that calls the
-// BIOS. The jump goes through here first. The hooks of the BIOS are no good for
-// this: they run with the BIOS in place of this program.
+// There is RAM at 0038h, with a jump to the kernel in boot/loader.asm, which calls
+// the BIOS. The jump goes through here first. The hooks of the BIOS are no good for
+// this: they run with the BIOS in place of this program. While the disk is read,
+// the BIOS gets the interrupt and this does not run.
 #define VECTOR 0x0039 // the address in the jump
 
-static u16 s_DosInterrupt;
+static u16 s_KernelInterrupt;
 
 static void Update(void)
 {
-	if (!g_DiskBusy)
-		Controls_Poll();
+	Controls_Poll();
 }
 
 static void Interrupt(void) __naked
@@ -34,16 +33,16 @@ static void Interrupt(void) __naked
 		pop		bc
 		pop		af
 		push	hl
-		ld		hl, (_s_DosInterrupt)
+		ld		hl, (_s_KernelInterrupt)
 		ex		(sp), hl
-		ret // to the handler of MSX-DOS, with every register as it was
+		ret // to the kernel, with every register as it was
 	__endasm;
 }
 
 void Sound_Initialize(void)
 {
 	DisableInterrupt();
-	s_DosInterrupt = Peek16(VECTOR);
+	s_KernelInterrupt = Peek16(VECTOR);
 	Poke16(VECTOR, (u16)Interrupt);
 	EnableInterrupt();
 }
@@ -51,7 +50,7 @@ void Sound_Initialize(void)
 void Sound_Finalize(void)
 {
 	DisableInterrupt();
-	Poke16(VECTOR, s_DosInterrupt);
+	Poke16(VECTOR, s_KernelInterrupt);
 	EnableInterrupt();
 }
 

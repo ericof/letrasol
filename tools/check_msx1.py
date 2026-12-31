@@ -1,11 +1,10 @@
 """Check a finished build of the MSX1 version.
 
-    python tools/check_msx1.py msx1/out/letrasol.map msx1/emul/dos1
+    python tools/check_msx1.py msx1/out/letrasol.map msx1/emul/disk
 
 1. The program and its variables must keep to the memory budget of
    docs/msx1-plan.md. The words have their own check, in build_msx1.py.
-2. Every file of msx1/gen/disk/ must be on the disk, unchanged. MSXgl can report
-   success without them.
+2. Every file of msx1/gen/disk/ must be on the disk, unchanged.
 3. The files must fit on a 360 KB disk.
 """
 
@@ -17,8 +16,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 START = 0x0100
-PROGRAM_LIMIT = 14 * 1024
-VARIABLES_LIMIT = 1024  # the stack has its own place
+PROGRAM_LIMIT = 18 * 1024
+VARIABLES_LIMIT = 0x5000 - START - PROGRAM_LIMIT  # the stack has its own place
 DISK_LIMIT = 340 * 1024
 
 
@@ -45,7 +44,7 @@ def check(map_text, disk):
             problems.append(f"{source.name} is missing from the disk, or different.")
     problems += [
         f"{name} is missing from the disk."
-        for name in ("LETRASOL.COM", "MSXDOS.SYS", "COMMAND.COM", "AUTOEXEC.BAT")
+        for name in ("AUTOEXEC.BAS", "LETRASOL.BIN")
         if name not in files
     ]
     total = sum(path.stat().st_size for path in files.values())

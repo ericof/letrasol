@@ -20,7 +20,7 @@ Use the default if there is no answer. Ask again before phase 8 for the first on
 
 | Question | Default |
 |---|---|
-| How does the released disk start? `MSXDOS.SYS` and `COMMAND.COM` belong to Microsoft | MSX-DOS during development; decide in phase 8 |
+| How does the released disk start? `MSXDOS.SYS` and `COMMAND.COM` belong to Microsoft | **Decided:** from `AUTOEXEC.BAS`, in Disk BASIC. See phase 4 |
 | Disk size | 720 KB, but keep the files under 340 KB so that a 360 KB disk stays possible |
 | Joystick in the first release? | Yes, in phase 5 |
 
@@ -69,13 +69,14 @@ Tiles are 20 lines high, one every 22 lines, starting at line 19. Each line may 
 
 | Part | Limit |
 |---|---|
-| Program and constant tables | 14 KB |
+| Program and constant tables, with music and effects | 18 KB |
 | Words, one language | 22 KB |
 | Day colours, for the sky and nightfall | 6 KB |
 | Night tables | 0.5 KB |
-| Music and effects | 4 KB |
-| Variables and stack | 2.5 KB |
-| **Total** | **49 KB of 53** |
+| What the result panel hides | 1 KB |
+| Variables | 1.75 KB |
+| Stack | 2.5 KB |
+| **Total** | **52 KB** |
 
 The build must fail when a part passes its limit.
 
@@ -170,7 +171,7 @@ For now, a key on the title goes back to MSX-DOS.
 
 **On a Mac:** MSXgl's disk image tool does not run. Use the folder `emul/dos1` as the disk, as `make rundisk` does in the prototype.
 
-## Phase 4: a full game: done, except publishing it
+## Phase 4: a full game: done
 
 `make msx1-run` plays rounds in English. Measured in openMSX on the Expert DD Plus, at 60 Hz:
 
@@ -187,7 +188,9 @@ The same rounds play on a Panasonic FS-A1GT. What differs from the list below:
 - `src/controls.c` has a small part for MSX-DOS, which cannot call the BIOS directly. The MSX2 ROM is the same byte for byte.
 - A key tapped for less than about a tenth of a second while the disk is being read can be lost: the disk stops interrupts.
 
-The program takes 13.1 of its 14 KB. Phases 5 to 7 need more: raise the limit in `tools/check_msx1.py` with some of the 4 KB that no part uses.
+**No MSX-DOS.** Of 60 old MSX1 disks, taken evenly from a collection of 3,145, 47 start from `AUTOEXEC.BAS` and need no Microsoft file. This one now does too: `msx1/boot/loader.asm` loads the game and answers its few calls to MSX-DOS. The program no longer has to stay below 4000h.
+
+On the turbo R, a disk pulled out in the middle of a read stops the game for good: that computer's disk ROM waits for the next byte for ever. Between two reads, and on the Expert at any time, the game names the file and starts again.
 
 **Do**
 
@@ -205,7 +208,7 @@ The program takes 13.1 of its 14 KB. Phases 5 to 7 need more: raise the limit in
 
 **Documentation**
 
-- Publish the development build of the MSX1 version beside the MSX2 one, and offer both on the site. First check how WebMSX opens a disk from an address, and that its MSX1 starts it. **Waiting:** the disk starts with Microsoft's `MSXDOS.SYS` and `COMMAND.COM`, so publishing it needs the first decision above. WebMSX's README offers `MACHINE=MSX1` with `DISKA_FILES_URL`, which makes a disk from a ZIP of files, so no disk image may be needed. Not tried yet.
+- Publish the development build of the MSX1 version beside the MSX2 one, and offer both on the site. First check how WebMSX opens a disk from an address, and that its MSX1 starts it. Done with phase 8.
 
 **Not now:** nightfall, confetti, sound, other languages.
 

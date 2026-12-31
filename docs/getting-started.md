@@ -46,14 +46,14 @@ make run MACHINE=Philips_NMS_8250
 
 ### The MSX1 version
 
-It is [being made](msx1-plan.md) in the `msx1/` folder: so far it plays full rounds in English. Enter or 1 starts, and Esc goes back to the title, then to MSX-DOS.
+It is [being made](msx1-plan.md) in the `msx1/` folder: so far it plays full rounds in English. Enter or 1 starts, and Esc goes back to the title.
 
 ```sh
 make msx1-run      # build, then open openMSX
 make msx1-build    # only build
 ```
 
-The disk is the folder `msx1/emul/dos1`, with MSX-DOS, the game and its files. openMSX can use a folder as a disk.
+The disk is the folder `msx1/emul/disk`, with the game and its files: openMSX can use a folder as a disk. `msx1/emul/letrasol.dsk` is the same as a disk image. The disk starts Disk BASIC, so there is no MSX-DOS on it.
 
 C-BIOS cannot read disks, so this needs the BIOS files of a real machine in openMSX's `systemroms` folder. The default is the Gradiente Expert DD Plus, an MSX1 with 64 KB and a disk drive. To use another:
 

@@ -33,7 +33,7 @@ static bool s_Music; // F1 was pressed
 static bool s_About; // F2 was pressed
 
 #if (TARGET_TYPE == TYPE_DOS)
-// The MSX1 version runs under MSX-DOS, where the BIOS cannot be called directly.
+// The MSX1 version has RAM in place of the BIOS, and cannot call it directly.
 static u8 TakeCharacter(void)
 {
 	const volatile c8* at = g_GETPNT;

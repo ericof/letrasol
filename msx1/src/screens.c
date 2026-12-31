@@ -1,5 +1,6 @@
 #include "screens.h"
 #include "board.h"
+#include "disk.h"
 #include "lexicon.h"
 #include "places.h"
 #include "stop.h"
@@ -27,7 +28,7 @@ void Screens_Initialize(void)
 
 static void LoadVideo(const c8* name, u16 to)
 {
-	u8 result = Disk_LoadVideo(name, to, VIDEO_SCREEN_SIZE, PLACE_DAY);
+	u8 result = Disk_LoadVideo(name, to, VIDEO_SCREEN_SIZE);
 	Controls_CatchUp();
 	if (result != DISK_OK)
 		Stop_File(name, result);
@@ -50,7 +51,7 @@ static u8 CentredX(const u8* text, u8 glyph_width)
 // Title
 //-----------------------------------------------------------------------------
 
-bool Screens_Title(void)
+void Screens_Title(void)
 {
 	if (++s_Credit == CREDIT_COUNT)
 		s_Credit = 0;
@@ -69,8 +70,7 @@ bool Screens_Title(void)
 		switch (Controls_Read())
 		{
 		case CONTROL_ENTER:
-		case CONTROL_DIGIT_1: return TRUE;
-		case CONTROL_ESCAPE:  return FALSE;
+		case CONTROL_DIGIT_1: return;
 		}
 	}
 }

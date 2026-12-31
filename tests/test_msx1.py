@@ -6,8 +6,10 @@ import art_msx1
 import build_msx1
 import check_msx1
 import ctypes
+import pack_msx1
 import pytest
 import random
+import struct
 import words
 
 
@@ -333,7 +335,7 @@ def build_map(program, variables):
 def disk(tmp_path):
     for path in (ROOT / "msx1/gen/disk").iterdir():
         (tmp_path / path.name).write_bytes(path.read_bytes())
-    for name in ("letrasol.com", "MSXDOS.SYS", "COMMAND.COM", "autoexec.bat"):
+    for name in ("LETRASOL.BIN", "AUTOEXEC.BAS"):
         (tmp_path / name).write_bytes(b"x")
     return tmp_path
 
@@ -358,8 +360,99 @@ def test_build_over_budget(disk, program, variables, problem):
 def test_build_with_bad_disk(disk):
     (disk / "TITLE.PAT").write_bytes(b"old")
     (disk / "WORDS.ES").unlink()
-    (disk / "MSXDOS.SYS").unlink()
+    (disk / "LETRASOL.BIN").unlink()
     (disk / "big").write_bytes(bytes(check_msx1.DISK_LIMIT))
     problems = check_msx1.check(build_map(1, 1), disk)[0]
     found = [problem.split()[0] for problem in problems]
-    assert found == ["TITLE.PAT", "WORDS.ES", "MSXDOS.SYS", "The"]
+    assert found == ["TITLE.PAT", "WORDS.ES", "LETRASOL.BIN", "The"]
+
+
+# The disk
+
+
+def hex_file(parts):
+    """An Intel HEX file with these {address: bytes}."""
+    lines = []
+    for at, data in parts.items():
+        record = bytes([len(data)]) + at.to_bytes(2, "big") + b"\0" + data
+        lines.append(f":{record.hex()}{-sum(record) & 0xFF:02x}")
+    return "\n".join([*lines, ":00000001ff"])
+
+
+LOADER = hex_file({0x8800: b"\x18\x02\0\0\xf3", 0xD200: b"KERNEL"})
+
+
+def read_disk(image):
+    """{name: bytes} from a disk image, following the chain of each file."""
+    size, cluster, reserved, fats, entries, sectors = struct.unpack_from(
+        "<HBHBHH", image, 11
+    )
+    fat_sectors = struct.unpack_from("<H", image, 22)[0]
+    assert len(image) == size * sectors
+    fat = image[size * reserved :]
+    assert fat[: size * fat_sectors] == fat[size * fat_sectors :][: size * fat_sectors]
+    directory = size * (reserved + fats * fat_sectors)
+    data = directory + entries * 32
+    found = {}
+    for n in range(entries):
+        entry = image[directory + 32 * n :][:32]
+        if entry[0] == 0:
+            break
+        at, length = struct.unpack_from("<HI", entry, 26)
+        content = b""
+        while at < 0xFF8:
+            content += image[data + (at - 2) * cluster * size :][: cluster * size]
+            pair = int.from_bytes(fat[at * 3 // 2 :][:2], "little")
+            at = pair >> 4 if at % 2 else pair & 0xFFF
+        name = f"{entry[:8].decode().rstrip()}.{entry[8:11].decode().rstrip()}"
+        found[name] = content[:length]
+    return found
+
+
+def test_disk_image_holds_the_files():
+    files = pack_msx1.contents(LOADER, bytes(range(256)) * 40)
+    image = pack_msx1.disk_image(files)
+    assert len(image) == 720 * 1024
+    assert read_disk(image) == files
+    assert list(files)[:2] == ["AUTOEXEC.BAS", "LETRASOL.BIN"]
+    assert not {"MSXDOS.SYS", "COMMAND.COM"} & set(files)
+
+
+def test_disk_that_is_too_full():
+    with pytest.raises(SystemExit, match="do not fit"):
+        pack_msx1.disk_image({"BIG.BIN": bytes(720 * 1024)})
+
+
+def test_program_for_bload():
+    data = pack_msx1.program(LOADER, b"GAME")
+    kind, start, end, run = struct.unpack_from("<BHHH", data)
+    assert (kind, start, run) == (0xFE, 0x8800, 0x8800)
+    memory = data[7:]
+    assert end == start + len(memory) - 1
+    assert memory[:5] == b"\x18\x02\x04\0\xf3"  # with the size of the game
+    assert memory[0x100:0x106] == b"KERNEL"
+    assert memory[0x300:] == b"GAME"
+
+
+@pytest.mark.parametrize(
+    ("loader", "game", "problem"),
+    [
+        (hex_file({0x8900: b"x"}), b"", "8900h"),
+        (hex_file({0xD400: b"x"}), b"", "D400h"),
+        (LOADER, bytes(0xD200 - 0x8B00 + 1), "too many"),
+        (LOADER.replace("f3", "f4"), b"", "checksum"),
+    ],
+)
+def test_program_that_cannot_load(loader, game, problem):
+    with pytest.raises(SystemExit, match=problem):
+        pack_msx1.program(loader, game)
+
+
+def test_addresses_agree():
+    """The loader, the packer and the game each write these down."""
+    loader = (ROOT / "msx1/boot/loader.asm").read_text()
+    for name in ("KERNEL", "IMAGE", "KERNEL_AT", "GAME_AT"):
+        assert f"{name:<9} = 0x{getattr(pack_msx1, name):04X}" in loader
+    places = (ROOT / "msx1/src/places.h").read_text()
+    words_at = check_msx1.START + check_msx1.PROGRAM_LIMIT + check_msx1.VARIABLES_LIMIT
+    assert f"PLACE_WORDS ((u8*)0x{words_at:04X})" in places
