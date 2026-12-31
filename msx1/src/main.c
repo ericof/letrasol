@@ -1,4 +1,5 @@
 // LETRASOL for MSX1: 64 KB of RAM and a disk drive.
+#include "stick.h"
 #include "screens.h"
 #include "sound.h"
 #include "video.h"
@@ -7,12 +8,13 @@
 void main(void)
 {
 	Controls_Initialize();
+	Stick_Initialize();
 	Sound_Initialize();
 	Screens_Initialize();
 	Video_Initialize();
 	for (;;)
 	{
-		Screens_Title();
-		Screens_Game();
+		u8 language = Screens_Title();
+		Screens_Game(language);
 	}
 }

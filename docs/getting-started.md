@@ -46,7 +46,7 @@ make run MACHINE=Philips_NMS_8250
 
 ### The MSX1 version
 
-It is [being made](msx1-plan.md) in the `msx1/` folder: so far it plays full rounds in English. Enter or 1 starts, and Esc goes back to the title.
+It is [being made](msx1-plan.md) in the `msx1/` folder: so far it plays full rounds in the three languages, with the keyboard or a joystick.
 
 ```sh
 make msx1-run      # build, then open openMSX

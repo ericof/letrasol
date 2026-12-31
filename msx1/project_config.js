@@ -1,6 +1,6 @@
 // LETRASOL for MSX1. Built by the Makefile in this folder.
 ProjName = "letrasol";
-ProjModules = ["src/main", "src/screens", "src/board", "src/video", "src/disk", "src/stop", "src/sound", "src/lexicon",
+ProjModules = ["src/main", "src/screens", "src/board", "src/video", "src/disk", "src/stop", "src/sound", "src/stick", "src/lexicon",
 	"../src/rules", "../src/controls", "gen/tables", "gen/text"];
 LibModules = ["system", "bios", "vdp", "memory", "dos"];
 Machine = "1";

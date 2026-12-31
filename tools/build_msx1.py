@@ -330,10 +330,21 @@ def flip_tables():
     return [line or 0 for line in lines], colours  # line 0 of a letter is blank
 
 
-def cursor():
-    """The sprite under the next letter: 16x16, left half first."""
-    dots = [[int(x >= 6 and y >= 14) for x in range(16)] for y in range(16)]
+def sprite(dot):
+    """The 32 bytes of a 16x16 sprite, left half first. `dot` says if x, y is on."""
+    dots = [[dot(x, y) for x in range(16)] for y in range(16)]
     return [bits(row[at : at + 8]) for at in (0, 8) for row in dots]
+
+
+def sprites():
+    """In the order of the C enum: the line under the next letter, and the two
+    halves of the frame around a key of 11 lines."""
+    edge = lambda y: y in (0, 1, 11, 12)
+    return [
+        *sprite(lambda x, y: x >= 6 and y >= 14),
+        *sprite(lambda x, y: (x < 2 and y < 13) or (x < 6 and edge(y))),
+        *sprite(lambda x, y: (x >= 14 and y < 13) or (x >= 10 and edge(y))),
+    ]
 
 
 def table_files():
@@ -352,7 +363,7 @@ def table_files():
         ),
         ("g_FlipLine", "The line of the letter shown: [height][20].", lines),
         ("g_FlipColour", "The colours of each line: [tile][height][20].", colours),
-        ("g_Cursor", "The sprite under the next letter.", cursor()),
+        ("g_Sprites", "The sprites, 32 bytes each: see video.h.", sprites()),
     )
     values = {
         **build_assets.GLYPHS,

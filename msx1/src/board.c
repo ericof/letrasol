@@ -4,6 +4,8 @@
 #include "system.h"
 #include "vdp.h"
 #include "video.h"
+#include "../gen/text.h"
+#include "../../src/controls.h"
 
 #define ROW_PITCH   22
 #define CELL        3 // columns
@@ -281,9 +283,17 @@ static void RemoveOutline(void)
 #define L(c) (((c) - 'A') + ((c) > 'N' ? 1 : 0))
 static const u8 s_Row1[] = { L('Q'), L('W'), L('E'), L('R'), L('T'), L('Y'), L('U'), L('I'), L('O'), L('P'), GLYPH_END };
 static const u8 s_Row2[] = { L('A'), L('S'), L('D'), L('F'), L('G'), L('H'), L('J'), L('K'), L('L'), GLYPH_END };
+static const u8 s_Row2Spanish[] = { L('A'), L('S'), L('D'), L('F'), L('G'), L('H'), L('J'), L('K'), L('L'), LETTER_N_TILDE, GLYPH_END };
 static const u8 s_Row3[] = { L('Z'), L('X'), L('C'), L('V'), L('B'), L('N'), L('M'), GLYPH_END };
-static const u8* const s_Rows[] = { s_Row1, s_Row2, s_Row3 };
-static const u8 s_RowColumn[] = { 6, 7, 9 };
+#define KEY_ROWS 3
+static const u8* s_Rows[KEY_ROWS];
+static u8 s_RowColumn[KEY_ROWS]; // of the first letter
+#define OK_COLUMN     6 // both keys are in the last row, 3 columns wide
+#define DELETE_COLUMN 23
+
+// The key under the cursor. In the last row, 0 is OK and the last one is DEL.
+#define NO_KEY 0xFF
+static u8 s_KeyRow, s_Key;
 
 // In the picture, a key is white and its letter black, so most colours need one
 // byte for each strip. An unused letter is the other way round, and drawn again.
@@ -361,17 +371,138 @@ static void RestoreKeys(void)
 	s_KeysChanged = FALSE;
 }
 
+// The picture has the English keyboard. The Spanish one has a longer middle row,
+// drawn here over what RestoreKeys puts on the screen.
+static void DrawSpanishRow(void)
+{
+	u8* to = PLACE_KEYS + (OK_COLUMN - PANEL_COLUMN) * PANEL_LINES + (KEYS_Y + KEY_PITCH_Y - PANEL_Y);
+	for (const u8* key = s_Row2Spanish; *key != GLYPH_END; ++key, to += 2 * PANEL_LINES)
+	{
+		// The letter is 5 dots into the key. Its accent begins in the line above.
+		const u8* dots = g_Font + *key * (u16)SMALL_ROWS + 1;
+		for (u8 line = 0; line < KEY_LINES; ++line)
+		{
+			u8 letter = (line < SMALL_ROWS - 1) ? *dots++ : 0;
+			to[line] = 0x7F & (u8)~(letter >> 5);
+			to[line + PANEL_LINES] = 0xFE & (u8)~(letter << 3);
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------
+// The cursor on the keyboard
 //-----------------------------------------------------------------------------
 
-void Board_Initialize(const u8* patterns)
+static u8 KeyCount(u8 row)
 {
+	u8 count = Video_TextLength(s_Rows[row]);
+	return (row == KEY_ROWS - 1) ? count + 2 : count;
+}
+
+static u8 KeyColumn(u8 row, u8 key)
+{
+	if (row == KEY_ROWS - 1)
+	{
+		if (key == 0)
+			return OK_COLUMN;
+		--key; // the last one comes out right: DEL follows the letters
+	}
+	return s_RowColumn[row] + key * 2;
+}
+
+static void ShowKey(void)
+{
+	u8 column = KeyColumn(s_KeyRow, s_Key);
+	bool wide = (s_KeyRow == KEY_ROWS - 1) && (column == OK_COLUMN || column == DELETE_COLUMN);
+	Video_ShowKeyFrame(column << 3, KEYS_Y + s_KeyRow * KEY_PITCH_Y, wide ? 24 : 16);
+}
+
+void Board_HideKey(void)
+{
+	s_KeyRow = NO_KEY;
+	Video_HideKeyFrame();
+}
+
+// The key of a row nearest to a column.
+static u8 NearestKey(u8 row, u8 column)
+{
+	u8 best = 0, distance = 0xFF;
+	for (u8 key = KeyCount(row); key; )
+	{
+		--key;
+		u8 at = KeyColumn(row, key);
+		u8 away = (at > column) ? at - column : column - at;
+		if (away < distance)
+		{
+			distance = away;
+			best = key;
+		}
+	}
+	return best;
+}
+
+void Board_MoveKey(u8 direction)
+{
+	if (s_KeyRow == NO_KEY) // it appears in the middle, on G
+	{
+		s_KeyRow = 1;
+		s_Key = 4;
+		ShowKey();
+		return;
+	}
+	u8 count = KeyCount(s_KeyRow), column = KeyColumn(s_KeyRow, s_Key);
+	switch (direction)
+	{
+	case CONTROL_LEFT:  s_Key = (s_Key == 0) ? count - 1 : s_Key - 1; break;
+	case CONTROL_RIGHT: s_Key = (s_Key == count - 1) ? 0 : s_Key + 1; break;
+	case CONTROL_UP:
+	case CONTROL_DOWN:
+		if (direction == CONTROL_UP)
+			s_KeyRow = (s_KeyRow == 0) ? KEY_ROWS - 1 : s_KeyRow - 1;
+		else
+			s_KeyRow = (s_KeyRow == KEY_ROWS - 1) ? 0 : s_KeyRow + 1;
+		s_Key = NearestKey(s_KeyRow, column);
+	}
+	ShowKey();
+}
+
+u8 Board_Key(void)
+{
+	if (s_KeyRow == NO_KEY)
+		return CONTROL_NONE;
+	u8 key = s_Key;
+	if (s_KeyRow == KEY_ROWS - 1)
+	{
+		if (key == 0)
+			return CONTROL_ENTER;
+		if (key == KeyCount(s_KeyRow) - 1)
+			return CONTROL_DELETE;
+		--key;
+	}
+	return s_Rows[s_KeyRow][key];
+}
+
+//-----------------------------------------------------------------------------
+
+void Board_Initialize(u8 language, const u8* patterns)
+{
+	bool spanish = (language == LANG_ES);
+	s_Rows[0] = s_Row1;
+	s_Rows[1] = spanish ? s_Row2Spanish : s_Row2;
+	s_Rows[2] = s_Row3;
+	s_RowColumn[0] = 6;
+	s_RowColumn[1] = spanish ? 6 : 7;
+	s_RowColumn[2] = 9;
 	u8* to = PLACE_KEYS;
 	for (u8 i = 0; i < PANEL_COLUMNS; ++i)
 		for (u8 line = 0; line < PANEL_LINES; ++line)
 			*to++ = patterns[STRIP(PANEL_COLUMN + i, PANEL_Y + line)];
 	s_RowsUsed = 0;
 	s_Outlined = NO_ROW;
-	s_KeysChanged = FALSE;
+	s_KeysChanged = spanish;
+	if (spanish)
+		DrawSpanishRow();
+	Board_HideKey();
 }
 
 void Board_Reset(void)

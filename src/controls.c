@@ -131,6 +131,9 @@ u8 Controls_Read(void)
 	case 27:             return CONTROL_ESCAPE;
 	case '1': case '2': case '3': return CONTROL_DIGIT_1 + (c - '1');
 	case 0xA4: case 0xA5: return LETTER_N_TILDE; // ñ Ñ
+#if (TARGET_TYPE == TYPE_DOS)
+	case ' ':            return CONTROL_PRESS;
+#endif
 	}
 
 	if (c >= 0x80)

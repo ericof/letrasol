@@ -52,7 +52,7 @@ What `docs/design/title-animation.gif` shows, in `src/logo.c`. The menu answers 
 
 ## 8. A version for the MSX1
 
-It has a plan of its own, in phases: [LETRASOL for MSX1](msx1-plan.md). Phases 1 to 4 are done: you can play full rounds in English.
+It has a plan of its own, in phases: [LETRASOL for MSX1](msx1-plan.md). Phases 1 to 5 are done: you can play full rounds in the three languages, with the keyboard or a joystick.
 
 ## Later
 

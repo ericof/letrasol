@@ -48,5 +48,5 @@ extern const u8 g_FlipLine[];
 // The colours of each line: [tile][height][20].
 extern const u8 g_FlipColour[];
 
-// The sprite under the next letter.
-extern const u8 g_Cursor[];
+// The sprites, 32 bytes each: see video.h.
+extern const u8 g_Sprites[];

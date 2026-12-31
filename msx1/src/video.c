@@ -16,8 +16,10 @@ void Video_Initialize(void)
 	VDP_SetColor(COLOUR_BLACK);
 	VDP_SetSpriteTables(VIDEO_SHAPES, VIDEO_SPRITES);
 	VDP_SetSpriteFlag(VDP_SPRITE_SIZE_16);
-	VDP_LoadSpritePattern(g_Cursor, 0, 4);
+	VDP_LoadSpritePattern(g_Sprites, 0, 4 * SPRITE_COUNT);
 	Video_HideCursor();
+	Video_HideKeyFrame();
+	VDP_DisableSpritesFrom(SPRITE_COUNT);
 	for (u16 i = 0; i < 768; ++i)
 		VDP_Poke_16K((u8)i, VIDEO_NAMES + i);
 }
@@ -93,12 +95,12 @@ static void ShowCanvas(u8 x, u8 y, u8 width, u8 rows, const u8* colours)
 	}
 }
 
-void Video_Text(u8 x, u8 y, const u8* glyphs, u8 ink)
+void Video_TextOn(u8 x, u8 y, const u8* glyphs, u8 colours)
 {
-	u8 colours[SMALL_ROWS];
+	u8 lines[SMALL_ROWS];
 	u8 at = x & 7;
 	Mem_Set(0, s_Canvas, sizeof(s_Canvas));
-	Mem_Set(ON_BLACK(ink), colours, SMALL_ROWS);
+	Mem_Set(colours, lines, SMALL_ROWS);
 	for (; *glyphs != GLYPH_END; ++glyphs, at += SMALL_W)
 	{
 		if (*glyphs == GLYPH_SPACE)
@@ -108,7 +110,7 @@ void Video_Text(u8 x, u8 y, const u8* glyphs, u8 ink)
 		for (u8 row = 0; row < SMALL_ROWS; ++row)
 			AddDots(to++, (u16)*dots++ << 8, at & 7, SMALL_ROWS);
 	}
-	ShowCanvas(x, y - 3, at - (x & 7), SMALL_ROWS, colours);
+	ShowCanvas(x, y - 3, at - (x & 7), SMALL_ROWS, lines);
 }
 
 void Video_BigText(u8 x, u8 y, const u8* glyphs, const u8* inks)
@@ -142,10 +144,23 @@ u8 Video_TextLength(const u8* glyphs)
 
 void Video_ShowCursor(u8 column, u8 y)
 {
-	VDP_SetSpriteSM1(0, column << 3, y - 1, 0, COLOUR_CYAN);
+	VDP_SetSpriteSM1(SPRITE_CURSOR, column << 3, y - 1, SPRITE_CURSOR * 4, COLOUR_CYAN);
 }
 
 void Video_HideCursor(void)
 {
-	VDP_DisableSpritesFrom(0);
+	VDP_HideSprite(SPRITE_CURSOR);
+}
+
+void Video_ShowKeyFrame(u8 x, u8 y, u8 width)
+{
+	// The frame is a line above the key and one below. Sprites show a line late.
+	VDP_SetSpriteSM1(SPRITE_KEY_LEFT, x, y - 2, SPRITE_KEY_LEFT * 4, COLOUR_RED);
+	VDP_SetSpriteSM1(SPRITE_KEY_RIGHT, x + width - 16, y - 2, SPRITE_KEY_RIGHT * 4, COLOUR_RED);
+}
+
+void Video_HideKeyFrame(void)
+{
+	VDP_HideSprite(SPRITE_KEY_LEFT);
+	VDP_HideSprite(SPRITE_KEY_RIGHT);
 }

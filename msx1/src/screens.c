@@ -1,6 +1,7 @@
 #include "screens.h"
 #include "board.h"
 #include "disk.h"
+#include "stick.h"
 #include "lexicon.h"
 #include "places.h"
 #include "stop.h"
@@ -14,9 +15,9 @@
 static Stats s_Stats; // kept until the game ends
 static u16 s_Random;
 static u8 s_Credit; // the line at the bottom of the title
-
-// The languages come in phase 5 of docs/msx1-plan.md.
-#define LANGUAGE LANG_EN
+static u8 s_Focus; // the language chosen on the title, kept for the next time
+static u8 s_Words; // the language of the words in memory, or NO_WORDS
+#define NO_WORDS 0xFF
 
 void Screens_Initialize(void)
 {
@@ -24,22 +25,28 @@ void Screens_Initialize(void)
 	s_Credit = (u8)g_JIFFY % CREDIT_COUNT; // how long the disk took to start
 	s_Stats.played = s_Stats.wins = 0;
 	s_Stats.streak = s_Stats.best = 0;
+	s_Focus = LANG_EN;
+	s_Words = NO_WORDS;
+}
+
+// After each use of the disk. Does not return if something is wrong.
+static void Stop(const c8* name, u8 result)
+{
+	Controls_CatchUp();
+	if (result != DISK_OK)
+		Stop_File(name, result);
 }
 
 static void LoadVideo(const c8* name, u16 to)
 {
-	u8 result = Disk_LoadVideo(name, to, VIDEO_SCREEN_SIZE);
-	Controls_CatchUp();
-	if (result != DISK_OK)
-		Stop_File(name, result);
+	Stop(name, Disk_LoadVideo(name, to, VIDEO_SCREEN_SIZE));
 }
 
-static void LoadRam(const c8* name, u8* to, u16 room)
+// The keyboard, or else a joystick.
+static u8 Read(void)
 {
-	u8 result = Disk_LoadRam(name, to, room);
-	Controls_CatchUp();
-	if (result != DISK_OK)
-		Stop_File(name, result);
+	u8 control = Controls_Read();
+	return (control == CONTROL_NONE) ? Stick_Read() : control;
 }
 
 static u8 CentredX(const u8* text, u8 glyph_width)
@@ -51,28 +58,108 @@ static u8 CentredX(const u8* text, u8 glyph_width)
 // Title
 //-----------------------------------------------------------------------------
 
-void Screens_Title(void)
+// The menu's lines are in the picture. The one chosen is black on white.
+#define MENU_COLUMN  9
+#define MENU_COLUMNS 14
+#define MENU_LINES   14
+#define MENU_Y(line) ((u8)(107 + (line) * 16))
+#define ON_WHITE     (COLOUR_BLACK << 4 | COLOUR_WHITE)
+
+static void DrawMenuLine(u8 language, bool chosen)
+{
+	u8 y = MENU_Y(language);
+	u8 number[2] = { GLYPH_DIGIT_0 + 1 + language, GLYPH_END };
+	Video_Fill(VIDEO_PATTERNS, MENU_COLUMN, y, MENU_COLUMNS, MENU_LINES, 0);
+	Video_Fill(VIDEO_COLOURS, MENU_COLUMN, y, MENU_COLUMNS, MENU_LINES, chosen ? ON_WHITE : ONLY(COLOUR_BLACK));
+	Video_TextOn(80, y + 4, number, chosen ? ON_WHITE : ON_BLACK(COLOUR_DYELLOW));
+	Video_TextOn(98, y + 4, g_Text[language][TEXT_NAME], chosen ? ON_WHITE : ON_BLACK(COLOUR_WHITE));
+}
+
+// While the words load: small tiles, in place of the line at the bottom.
+#define BAND_COLUMN     6
+#define BAND_COLUMNS    20
+#define PROGRESS_COLUMN 11
+#define PROGRESS_STEPS  5
+
+static void DrawProgress(u8 step, u8 colour)
+{
+	Video_Fill(VIDEO_COLOURS, PROGRESS_COLUMN + step * 2, (u8)CREDIT_Y, 1, 8, ON_BLACK(colour));
+}
+
+static void StartProgress(void)
+{
+	Video_Fill(VIDEO_PATTERNS, BAND_COLUMN, (u8)(CREDIT_Y - 3), BAND_COLUMNS, SMALL_ROWS, 0);
+	for (u8 i = 0; i < PROGRESS_STEPS; ++i)
+	{
+		DrawProgress(i, COLOUR_GREY);
+		Video_Fill(VIDEO_PATTERNS, PROGRESS_COLUMN + i * 2, (u8)CREDIT_Y, 1, 8, 0x7E);
+	}
+}
+
+static const c8* const s_WordFiles[] = { "WORDS   EN ", "WORDS   PT ", "WORDS   ES " };
+
+static void LoadWords(u8 language)
+{
+	u8 step = 0;
+	StartProgress();
+	DrawProgress(step++, COLOUR_GREEN);
+	if (s_Words != language)
+	{
+		const c8* name = s_WordFiles[language];
+		s_Words = NO_WORDS;
+		u16 left;
+		Stop(name, Disk_Open(name, WORDS_ROOM, &left));
+		u8* to = PLACE_WORDS;
+		while (left)
+		{
+			u16 count = (left < BUFFER_ROOM) ? left : BUFFER_ROOM;
+			Stop(name, Disk_Read(to, count));
+			to += count;
+			left -= count;
+			DrawProgress(step++, COLOUR_GREEN); // at most 4 times
+		}
+		s_Words = language;
+	}
+	while (step < PROGRESS_STEPS)
+		DrawProgress(step++, COLOUR_GREEN);
+}
+
+u8 Screens_Title(void)
 {
 	if (++s_Credit == CREDIT_COUNT)
 		s_Credit = 0;
 	Video_Show(FALSE);
 	Video_HideCursor();
+	Video_HideKeyFrame();
 	LoadVideo("TITLE   PAT", VIDEO_PATTERNS);
 	LoadVideo("TITLE   COL", VIDEO_COLOURS);
 	const u8* line = g_Credits[s_Credit];
 	Video_Text(CentredX(line, SMALL_W), (u8)CREDIT_Y, line, COLOUR_GREY);
+	DrawMenuLine(s_Focus, TRUE);
 	Video_Show(TRUE);
-	LoadRam("WORDS   EN ", PLACE_WORDS, WORDS_ROOM);
 
-	for (;;)
+	for (bool done = FALSE; !done;)
 	{
+		u8 control = Read(), previous = s_Focus;
 		++s_Random; // how long the player takes is our source of chance
-		switch (Controls_Read())
+		switch (control)
 		{
+		case CONTROL_UP:      s_Focus = (s_Focus == 0) ? LANG_COUNT - 1 : s_Focus - 1; break;
+		case CONTROL_DOWN:    s_Focus = (s_Focus == LANG_COUNT - 1) ? 0 : s_Focus + 1; break;
+		case CONTROL_DIGIT_1:
+		case CONTROL_DIGIT_2:
+		case CONTROL_DIGIT_3: s_Focus = control - CONTROL_DIGIT_1; done = TRUE; break;
 		case CONTROL_ENTER:
-		case CONTROL_DIGIT_1: return;
+		case CONTROL_PRESS:   done = TRUE; break;
+		}
+		if (s_Focus != previous)
+		{
+			DrawMenuLine(previous, FALSE);
+			DrawMenuLine(s_Focus, TRUE);
 		}
 	}
+	LoadWords(s_Focus);
+	return s_Focus;
 }
 
 //-----------------------------------------------------------------------------
@@ -111,7 +198,7 @@ static void DrawCount(u8 glyph, u8 ink)
 
 // Waits for a guess that can be played, drawing what is typed.
 // Returns FALSE if the player pressed ESC.
-static bool ReadGuess(u8 row, u8* guess)
+static bool ReadGuess(u8 language, u8 row, u8* guess)
 {
 	u8 length = 0;
 	bool message = FALSE;
@@ -119,10 +206,19 @@ static bool ReadGuess(u8 row, u8* guess)
 	Board_ShowCursor(row, 0);
 	for (;;)
 	{
-		u8 control = Controls_Read();
+		u8 control = Read();
 		++s_Random;
 		if (control == CONTROL_NONE)
 			continue;
+		if (control >= CONTROL_UP && control <= CONTROL_RIGHT)
+		{
+			Board_MoveKey(control);
+			continue;
+		}
+		if (control == CONTROL_PRESS)
+			control = Board_Key();
+		else if (CONTROL_IS_LETTER(control)) // typed on the real keyboard
+			Board_HideKey();
 		if (message) // it covers the row: put the letters back
 		{
 			Board_DrawTyped(row, guess, length);
@@ -154,7 +250,7 @@ static bool ReadGuess(u8 row, u8* guess)
 				problem = TEXT_UNKNOWN;
 			if (problem == TEXT_COUNT)
 				return TRUE;
-			Board_ShowMessage(row, g_Text[LANGUAGE][problem]);
+			Board_ShowMessage(row, g_Text[language][problem]);
 			message = TRUE;
 		}
 	}
@@ -182,15 +278,15 @@ static u8* AppendNumber(u8* to, u16 value)
 
 // The last line of the panel. Draw it before the line above it: a text clears the
 // lines where its accents would go.
-static void DrawAgain(u8 y)
+static void DrawAgain(u8 language, u8 y)
 {
-	const u8* again = g_Text[LANGUAGE][TEXT_AGAIN];
+	const u8* again = g_Text[language][TEXT_AGAIN];
 	Video_Text(CentredX(again, SMALL_W), y, again, COLOUR_WHITE);
 }
 
-static void ShowWin(void)
+static void ShowWin(u8 language)
 {
-	const u8* const* texts = g_Text[LANGUAGE];
+	const u8* const* texts = g_Text[language];
 	u8 line[40];
 	u8* end = AppendText(line, texts[TEXT_WINS]);
 	*end++ = GLYPH_SPACE;
@@ -204,23 +300,23 @@ static void ShowWin(void)
 	*end = GLYPH_END;
 
 	Board_ShowPanel(26, COLOUR_GREEN);
-	DrawAgain(183);
+	DrawAgain(language, 183);
 	Video_BigText(CentredX(texts[TEXT_WON], BIG_W) + 1, 155, texts[TEXT_WON], s_Sunny);
 	Video_Text(CentredX(line, SMALL_W), 174, line, COLOUR_DYELLOW);
 }
 
-static void ShowLoss(const u8* answer)
+static void ShowLoss(u8 language, const u8* answer)
 {
-	const u8* const* texts = g_Text[LANGUAGE];
+	const u8* const* texts = g_Text[language];
 	Board_ShowPanel(27, COLOUR_GREY);
-	DrawAgain(182);
+	DrawAgain(language, 182);
 	Video_BigText(33, 156, texts[TEXT_LOST], s_Moonlit);
 	Video_Text(32, 173, texts[TEXT_ANSWER], COLOUR_GREY);
 	Board_ShowAnswer(answer);
 }
 
 // Plays one round. Returns FALSE if the player wants to leave.
-static bool PlayRound(void)
+static bool PlayRound(u8 language)
 {
 	u8 answer[WORD_LENGTH], guess[WORD_LENGTH], marks[WORD_LENGTH];
 	u8 keys[LETTER_COUNT];
@@ -234,7 +330,7 @@ static bool PlayRound(void)
 	for (u8 row = 0; row < MAX_GUESSES && !won; ++row)
 	{
 		DrawCount(GLYPH_DIGIT_0 + 1 + row, COLOUR_WHITE);
-		if (!ReadGuess(row, guess))
+		if (!ReadGuess(language, row, guess))
 			return FALSE;
 		Video_HideCursor();
 		won = Rules_Score(guess, answer, marks);
@@ -250,30 +346,32 @@ static bool PlayRound(void)
 	}
 
 	Rules_Record(&s_Stats, won);
+	Board_HideKey();
 	if (won)
-		ShowWin();
+		ShowWin(language);
 	else
 	{
 		DrawCount(LETTER_X, COLOUR_LRED);
-		ShowLoss(answer);
+		ShowLoss(language, answer);
 	}
 
 	u8 control;
 	do
-		control = Controls_Read();
-	while (control != CONTROL_ENTER && control != CONTROL_ESCAPE);
-	return control == CONTROL_ENTER;
+		control = Read();
+	while (control != CONTROL_ENTER && control != CONTROL_PRESS && control != CONTROL_ESCAPE);
+	return control != CONTROL_ESCAPE;
 }
 
-void Screens_Game(void)
+void Screens_Game(u8 language)
 {
 	Video_Show(FALSE);
 	LoadVideo("GAME    PAT", VIDEO_PATTERNS);
-	Board_Initialize(PLACE_DAY); // the patterns are still in the buffer
+	Board_Initialize(language, PLACE_BUFFER); // the patterns are still there
 	LoadVideo("GAME    COL", VIDEO_COLOURS);
-	LoadRam("GAME    DAY", PLACE_DAY, VIDEO_SCREEN_SIZE);
-	Video_Text(8, 5, g_Text[LANGUAGE][TEXT_CODE], COLOUR_WHITE);
+	Stop("GAME    DAY", Disk_LoadRam("GAME    DAY", PLACE_DAY, VIDEO_SCREEN_SIZE));
+	Board_Reset();
+	Video_Text(8, 5, g_Text[language][TEXT_CODE], COLOUR_WHITE);
 	Video_Show(TRUE);
-	while (PlayRound())
+	while (PlayRound(language))
 		;
 }

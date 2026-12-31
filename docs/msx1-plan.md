@@ -212,7 +212,11 @@ On the turbo R, a disk pulled out in the middle of a read stops the game for goo
 
 **Not now:** nightfall, confetti, sound, other languages.
 
-## Phase 5: languages and controls
+## Phase 5: languages and controls: done
+
+- The words load after the choice, not behind the title, and stay in memory for the next time. Five small tiles show the progress.
+- The arrow keys or a joystick move a red frame over the on-screen keyboard. It appears the first time they are used. The space bar or the first button presses the key; the second button deletes.
+- A whole round in Spanish was played with only the joystick, Ñ included. The test puts the joystick's state in place of what the sound chip answers: no real joystick has been tried.
 
 **Do**
 

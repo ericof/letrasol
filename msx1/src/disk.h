@@ -7,9 +7,16 @@
 
 enum { DISK_OK, DISK_MISSING, DISK_UNREADABLE };
 
-// Reads a whole file, of up to `room` bytes. Below 8000h it goes through
-// PLACE_BUFFER, in pieces.
-u8 Disk_LoadRam(const c8* name, u8* to, u16 room);
+// Opens a file of up to `room` bytes, and gives its size. There is nothing to close:
+// files are only read.
+u8 Disk_Open(const c8* name, u16 room, u16* size);
 
-// Reads a file of exactly `size` bytes into video memory, through PLACE_BUFFER.
+// Reads the next bytes of the open file. Below 8000h they go through PLACE_BUFFER,
+// and `count` is at most BUFFER_ROOM.
+u8 Disk_Read(u8* to, u16 count);
+
+// Reads a whole file, of exactly `size` bytes.
+u8 Disk_LoadRam(const c8* name, u8* to, u16 size);
+
+// The same into video memory, through PLACE_BUFFER.
 u8 Disk_LoadVideo(const c8* name, u16 to, u16 size);

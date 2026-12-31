@@ -8,8 +8,8 @@
 #include "../../src/rules.h"
 
 // Call once the game's picture is in video memory, with its patterns still at
-// `patterns` in memory.
-void Board_Initialize(const u8* patterns);
+// `patterns` in memory. Board_Reset then draws the keyboard of the language.
+void Board_Initialize(u8 language, const u8* patterns);
 
 // Makes the screen as it was when the picture was loaded.
 void Board_Reset(void);
@@ -25,6 +25,14 @@ void Board_DrawTyped(u8 row, const u8* letters, u8 length);
 
 // Flips the tiles of a scored guess, one after the other.
 void Board_Reveal(u8 row, const u8* letters, const u8* marks);
+
+// The cursor on the on-screen keyboard. It appears with the first direction.
+void Board_MoveKey(u8 direction); // CONTROL_UP...
+void Board_HideKey(void);
+
+// The control of the key under the cursor: a letter, CONTROL_ENTER or
+// CONTROL_DELETE. CONTROL_NONE while there is no cursor.
+u8 Board_Key(void);
 
 // Colours the keys of a guess.
 void Board_MarkKeys(const u8* guess, const u8* keys);

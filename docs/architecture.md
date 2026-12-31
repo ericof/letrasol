@@ -40,6 +40,7 @@ A separate program, in `msx1/src/`. It shares `data/`, `src/rules.c` and `src/co
 | `video.c` | SCREEN 2, text and sprites | yes |
 | `sound.c` | The screen interrupt. For now, it only watches the keyboard | yes |
 | `places.h` | Where the words and the day colours are in memory | yes |
+| `stick.c` | The joysticks | yes |
 | `stop.c` | Says what is wrong with the disk, and starts again | yes |
 | `lexicon.c` | Finds words in the packed list | **no** |
 

@@ -1,4 +1,5 @@
 #include "sound.h"
+#include "stick.h"
 #include "memory.h"
 #include "../../src/controls.h"
 #include "../../src/music.h"
@@ -14,6 +15,7 @@ static u16 s_KernelInterrupt;
 static void Update(void)
 {
 	Controls_Poll();
+	Stick_Poll();
 }
 
 static void Interrupt(void) __naked
