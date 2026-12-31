@@ -1,0 +1,388 @@
+#include "board.h"
+#include "memory.h"
+#include "places.h"
+#include "system.h"
+#include "vdp.h"
+#include "video.h"
+
+#define ROW_PITCH   22
+#define CELL        3 // columns
+#define ROW_COLUMNS (WORD_LENGTH * CELL)
+#define ROW_Y(row)  ((u8)(BOARD_Y + (row) * ROW_PITCH))
+
+// The sky at the right of a tile. It is wider on the lines with round corners.
+#define GAP        0x03
+#define CORNER_GAP 0x07
+#define CORNER     0x80
+
+#define PANEL_COLUMN  3
+#define PANEL_Y       152
+#define PANEL_LINES   40
+#define PANEL_COLUMNS 27
+#define ANSWER_COLUMN 14
+#define ANSWER_Y      155
+
+// Every static variable is set in Board_Initialize: RAM holds junk at power-on.
+static u8 s_Pattern[TILE_LINES], s_Colour[PANEL_LINES];
+static u8 s_RowsUsed;
+static u8 s_Outlined; // the row with a frame, or NO_ROW
+static bool s_KeysChanged; // or hidden by the panel
+#define NO_ROW 0xFF
+
+//-----------------------------------------------------------------------------
+// Tiles
+//-----------------------------------------------------------------------------
+
+// s_Pattern[n] = glyph[lines[n]] for 20 lines. In assembly because it runs twice
+// for each tile, and a row has to flip in 38 frames.
+static void Squash(const u8* glyph, const u8* lines) __NAKED
+{
+	glyph; // HL
+	lines; // DE
+	__asm
+		ld		bc, #_s_Pattern
+		exx
+		ld		b, #20
+	squash_loop:
+		exx
+		push	hl
+		ld		a, (de)
+		inc		de
+		add		a, l
+		ld		l, a
+		adc		a, h
+		sub		a, l
+		ld		h, a
+		ld		a, (hl)
+		ld		(bc), a
+		inc		bc
+		pop		hl
+		exx
+		djnz	squash_loop
+		ret
+	__endasm;
+}
+
+// Draws a tile at one height, over a black cell. Everything about the shape is
+// looked up: see flip_tables in tools/build_msx1.py.
+//
+// GAME.DAY has the colour of the sky at a tile's edge in the high half of a byte,
+// and 0 in the low half, where the tile's colour goes. The panel has no sky.
+static void DrawTile(u8 column, u8 y, u8 letter, u8 tile, u8 height, bool in_panel)
+{
+	const u8* lines = g_FlipLine + height * TILE_LINES;
+	const u8* colours = g_FlipColour + (tile * 4 + height) * (u16)TILE_LINES;
+	const u8* glyph = g_Letters + letter * (u16)(2 * TILE_LINES);
+	const u8* sky = PLACE_DAY + STRIP(column, y);
+
+	// The first strip: a little of the letter, and the sky in two corners.
+	Squash(glyph, lines);
+	Mem_Copy(colours, s_Colour, TILE_LINES);
+	s_Pattern[0] = s_Pattern[TILE_LINES - 1] = CORNER;
+	u8 first = ONLY(COLOUR_BLACK) & 0xF0, last = first;
+	if (!in_panel)
+	{
+		first = *sky;
+		last = PLACE_DAY[STRIP(column, y + TILE_LINES - 1)];
+	}
+	s_Colour[0] = first | (colours[0] & 0x0F);
+	s_Colour[TILE_LINES - 1] = last | (colours[TILE_LINES - 1] & 0x0F);
+	Video_WriteColumn(s_Pattern, VIDEO_PATTERNS, column, y, TILE_LINES);
+	Video_WriteColumn(s_Colour, VIDEO_COLOURS, column, y, TILE_LINES);
+
+	// The second: the rest of the letter.
+	++column;
+	Squash(glyph + TILE_LINES, lines);
+	Video_WriteColumn(s_Pattern, VIDEO_PATTERNS, column, y, TILE_LINES);
+	Video_WriteColumn(colours, VIDEO_COLOURS, column, y, TILE_LINES);
+
+	// The third: its pattern never changes.
+	++column;
+	u8* to = s_Colour;
+	if (in_panel)
+	{
+		for (u8 i = TILE_LINES; i; --i)
+			*to++ = (COLOUR_BLACK << 4) | (*colours++ & 0x0F);
+	}
+	else
+	{
+		u8 inside = y & 7;
+		sky += 2 * 8;
+		for (u8 i = TILE_LINES; i; --i)
+		{
+			*to++ = *sky++ | (*colours++ & 0x0F);
+			if (++inside == 8)
+			{
+				inside = 0;
+				sky += 256 - 8; // the same column, one character down
+			}
+		}
+	}
+	Video_WriteColumn(s_Colour, VIDEO_COLOURS, column, y, TILE_LINES);
+}
+
+// The pattern of a cell's third strip, where something else was drawn.
+static void DrawGap(u8 column, u8 y)
+{
+	column += CELL - 1;
+	Video_Fill(VIDEO_PATTERNS, column, y, 1, TILE_LINES, GAP);
+	Video_Fill(VIDEO_PATTERNS, column, y, 1, 1, CORNER_GAP);
+	Video_Fill(VIDEO_PATTERNS, column, y + TILE_LINES - 1, 1, 1, CORNER_GAP);
+}
+
+void Board_DrawCell(u8 row, u8 column, u8 letter, u8 tile)
+{
+	if (tile == TILE_EMPTY)
+		letter = GLYPH_BLANK;
+	if (row >= s_RowsUsed)
+		s_RowsUsed = row + 1;
+	DrawTile(BOARD_COLUMN + column * CELL, ROW_Y(row), letter, tile, HEIGHT_20, FALSE);
+}
+
+void Board_ShowCursor(u8 row, u8 column)
+{
+	if (column < WORD_LENGTH)
+		Video_ShowCursor(BOARD_COLUMN + column * CELL, ROW_Y(row));
+	else
+		Video_HideCursor();
+}
+
+void Board_ShowMessage(u8 row, const u8* text)
+{
+	u8 y = ROW_Y(row);
+	Video_HideCursor();
+	Video_Fill(VIDEO_COLOURS, BOARD_COLUMN, y, ROW_COLUMNS, TILE_LINES, ONLY(COLOUR_BLACK));
+	Video_Fill(VIDEO_PATTERNS, BOARD_COLUMN, y, ROW_COLUMNS, TILE_LINES, 0);
+	Video_Fill(VIDEO_COLOURS, BOARD_COLUMN, y, ROW_COLUMNS, 1, ONLY(COLOUR_DYELLOW));
+	Video_Fill(VIDEO_COLOURS, BOARD_COLUMN, y + TILE_LINES - 1, ROW_COLUMNS, 1, ONLY(COLOUR_DYELLOW));
+	u8 width = Video_TextLength(text) * SMALL_W;
+	Video_Text(BOARD_COLUMN * 8 + (ROW_COLUMNS * 8 - width) / 2, y + 7, text, COLOUR_WHITE);
+}
+
+void Board_DrawTyped(u8 row, const u8* letters, u8 length)
+{
+	for (u8 i = 0; i < WORD_LENGTH; ++i)
+	{
+		DrawGap(BOARD_COLUMN + i * CELL, ROW_Y(row));
+		Board_DrawCell(row, i, letters[i], (i < length) ? TILE_TYPED : TILE_EMPTY);
+	}
+}
+
+// The heights of a flip. The colour changes at the thinnest point.
+static const u8 s_Flip[] = { HEIGHT_14, HEIGHT_8, HEIGHT_2, HEIGHT_2, HEIGHT_8, HEIGHT_14, HEIGHT_20 };
+#define FLIP_STEPS  7
+#define FLIP_TURN   3 // the step with the new colour
+#define FLIP_DELAY  3 // steps between one tile and the next
+#define STEP_FRAMES 2
+
+void Board_Reveal(u8 row, const u8* letters, const u8* marks)
+{
+	// A steady beat: wait for a moment, not for a time after the work is done.
+	u16 next = g_JIFFY;
+	u8 y = ROW_Y(row);
+	for (u8 step = 0; step < FLIP_STEPS + FLIP_DELAY * (WORD_LENGTH - 1); ++step)
+	{
+		next += STEP_FRAMES;
+		while ((i16)(next - g_JIFFY) > 0)
+			Halt();
+		u8 own = step; // wraps to a large number before a tile's turn
+		u8 column = BOARD_COLUMN;
+		for (u8 i = 0; i < WORD_LENGTH; ++i)
+		{
+			if (own < FLIP_STEPS)
+				DrawTile(column, y, letters[i], own < FLIP_TURN ? TILE_TYPED : TILE_TYPED + marks[i], s_Flip[own], FALSE);
+			own -= FLIP_DELAY;
+			column += CELL;
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------
+// The frame of the winning row
+//-----------------------------------------------------------------------------
+
+// It goes over the scenery: a line above the row and one below it, and two
+// pixels at each side. What was there is kept, to put it back.
+#define FRAME_LINES (ROW_PITCH + 2)
+static u8 s_Left[FRAME_LINES], s_Above[ROW_COLUMNS], s_Below[ROW_COLUMNS];
+static u8 s_Right[2];
+
+// The colours of scenery, from the picture. A paper that stays, under white ink.
+#define DAY(column, y) (PLACE_DAY[STRIP(column, y)])
+
+static void PutBack(u8 pattern, u8 column, u8 y)
+{
+	u16 at = STRIP(column, y);
+	VDP_Poke_16K(pattern, VIDEO_PATTERNS + at);
+	VDP_Poke_16K(PLACE_DAY[at], VIDEO_COLOURS + at);
+}
+
+static void WhiteAtRight(u8 column, u8 y)
+{
+	u16 at = STRIP(column, y);
+	VDP_Poke_16K(GAP, VIDEO_PATTERNS + at);
+	VDP_Poke_16K((COLOUR_WHITE << 4) | (PLACE_DAY[at] & 0x0F), VIDEO_COLOURS + at);
+}
+
+void Board_Outline(u8 row)
+{
+	u8 top = ROW_Y(row) - 2, bottom = top + FRAME_LINES - 1;
+	u8 last = BOARD_COLUMN + ROW_COLUMNS - 1;
+	s_Outlined = row;
+	for (u8 i = 0; i < FRAME_LINES; ++i)
+	{
+		s_Left[i] = VDP_Peek_16K(VIDEO_PATTERNS + STRIP(BOARD_COLUMN - 1, top + i));
+		WhiteAtRight(BOARD_COLUMN - 1, top + i);
+	}
+	for (u8 i = 0; i < ROW_COLUMNS; ++i)
+	{
+		s_Above[i] = VDP_Peek_16K(VIDEO_PATTERNS + STRIP(BOARD_COLUMN + i, top));
+		s_Below[i] = VDP_Peek_16K(VIDEO_PATTERNS + STRIP(BOARD_COLUMN + i, bottom));
+	}
+	Video_Fill(VIDEO_COLOURS, BOARD_COLUMN, top, ROW_COLUMNS, 1, ONLY(COLOUR_WHITE));
+	Video_Fill(VIDEO_COLOURS, BOARD_COLUMN, bottom, ROW_COLUMNS, 1, ONLY(COLOUR_WHITE));
+	s_Right[0] = VDP_Peek_16K(VIDEO_PATTERNS + STRIP(last, top + 1));
+	s_Right[1] = VDP_Peek_16K(VIDEO_PATTERNS + STRIP(last, bottom - 1));
+	WhiteAtRight(last, top + 1);
+	WhiteAtRight(last, bottom - 1);
+	// Beside the last tile, the sky turns white: the tile is green, and stays.
+	for (u8 i = 0; i < TILE_LINES; ++i)
+	{
+		u16 at = VIDEO_COLOURS + STRIP(last, top + 2 + i);
+		VDP_Poke_16K((COLOUR_WHITE << 4) | (VDP_Peek_16K(at) & 0x0F), at);
+	}
+}
+
+static void RemoveOutline(void)
+{
+	u8 top = ROW_Y(s_Outlined) - 2, bottom = top + FRAME_LINES - 1;
+	u8 last = BOARD_COLUMN + ROW_COLUMNS - 1;
+	for (u8 i = 0; i < FRAME_LINES; ++i)
+		PutBack(s_Left[i], BOARD_COLUMN - 1, top + i);
+	for (u8 i = 0; i < ROW_COLUMNS; ++i)
+	{
+		PutBack(s_Above[i], BOARD_COLUMN + i, top);
+		PutBack(s_Below[i], BOARD_COLUMN + i, bottom);
+	}
+	PutBack(s_Right[0], last, top + 1);
+	PutBack(s_Right[1], last, bottom - 1);
+	s_Outlined = NO_ROW;
+}
+
+//-----------------------------------------------------------------------------
+// Keyboard and panel
+//-----------------------------------------------------------------------------
+
+#define KEYS_Y      155
+#define KEY_PITCH_Y 12
+#define KEY_LINES   11
+
+// Letters by number: A=0 ... N=13, Ñ=14, O=15 ... Z=26.
+#define L(c) (((c) - 'A') + ((c) > 'N' ? 1 : 0))
+static const u8 s_Row1[] = { L('Q'), L('W'), L('E'), L('R'), L('T'), L('Y'), L('U'), L('I'), L('O'), L('P'), GLYPH_END };
+static const u8 s_Row2[] = { L('A'), L('S'), L('D'), L('F'), L('G'), L('H'), L('J'), L('K'), L('L'), GLYPH_END };
+static const u8 s_Row3[] = { L('Z'), L('X'), L('C'), L('V'), L('B'), L('N'), L('M'), GLYPH_END };
+static const u8* const s_Rows[] = { s_Row1, s_Row2, s_Row3 };
+static const u8 s_RowColumn[] = { 6, 7, 9 };
+
+// In the picture, a key is white and its letter black, so most colours need one
+// byte for each strip. An unused letter is the other way round, and drawn again.
+static void ColourKey(u8 letter, u8 mark)
+{
+	for (u8 row = 0; row < 3; ++row)
+	{
+		u8 column = s_RowColumn[row];
+		for (const u8* key = s_Rows[row]; *key != GLYPH_END; ++key, column += 2)
+		{
+			if (*key != letter)
+				continue;
+			u8 y = KEYS_Y + row * KEY_PITCH_Y;
+			if (mark == MARK_ABSENT)
+			{
+				u8 glyph[2] = { letter, GLYPH_END };
+				Video_Fill(VIDEO_PATTERNS, column, y, 2, KEY_LINES, 0);
+				Video_Text((column << 3) + 5, y + 2, glyph, COLOUR_BLUE);
+			}
+			else
+				Video_Fill(VIDEO_COLOURS, column, y, 2, KEY_LINES, mark == MARK_CORRECT ? ON_BLACK(COLOUR_GREEN) : ON_BLACK(COLOUR_DYELLOW));
+			return;
+		}
+	}
+}
+
+void Board_MarkKeys(const u8* guess, const u8* keys)
+{
+	s_KeysChanged = TRUE;
+	for (u8 i = 0; i < WORD_LENGTH; ++i)
+		ColourKey(guess[i], keys[guess[i]]);
+}
+
+void Board_ShowPanel(u8 columns, u8 colour)
+{
+	u8 last = PANEL_COLUMN + columns - 1;
+	s_KeysChanged = TRUE;
+	Video_Fill(VIDEO_COLOURS, PANEL_COLUMN, PANEL_Y, columns, PANEL_LINES, ONLY(COLOUR_BLACK));
+	Video_Fill(VIDEO_PATTERNS, PANEL_COLUMN, PANEL_Y, columns, PANEL_LINES, 0);
+	Video_Fill(VIDEO_PATTERNS, PANEL_COLUMN, PANEL_Y, 1, PANEL_LINES, 0xC0);
+	Video_Fill(VIDEO_PATTERNS, last, PANEL_Y, 1, PANEL_LINES, 0x03);
+	Video_Fill(VIDEO_COLOURS, PANEL_COLUMN, PANEL_Y, 1, PANEL_LINES, ON_BLACK(colour));
+	Video_Fill(VIDEO_COLOURS, last, PANEL_Y, 1, PANEL_LINES, ON_BLACK(colour));
+	Video_Fill(VIDEO_COLOURS, PANEL_COLUMN, PANEL_Y, columns, 1, (u8)ONLY(colour));
+	Video_Fill(VIDEO_COLOURS, PANEL_COLUMN, (u8)(PANEL_Y + PANEL_LINES - 1), columns, 1, (u8)ONLY(colour));
+}
+
+void Board_ShowAnswer(const u8* letters)
+{
+	for (u8 i = 0; i < WORD_LENGTH; ++i)
+	{
+		u8 column = ANSWER_COLUMN + i * CELL;
+		DrawGap(column, ANSWER_Y);
+		DrawTile(column, ANSWER_Y, letters[i], TILE_CORRECT, HEIGHT_20, TRUE);
+	}
+}
+
+// The patterns are the ones kept at PLACE_KEYS. The colours are known: those of
+// the scenery are in GAME.DAY, and the rest is the keyboard, white on black.
+static void RestoreKeys(void)
+{
+	const u8* pattern = PLACE_KEYS;
+	for (u8 i = 0; i < PANEL_COLUMNS; ++i)
+	{
+		u8 column = PANEL_COLUMN + i;
+		for (u8 line = 0; line < PANEL_LINES; ++line)
+		{
+			u8 day = PLACE_DAY[STRIP(column, PANEL_Y + line)];
+			s_Colour[line] = day ? day : ON_BLACK(COLOUR_WHITE);
+		}
+		Video_WriteColumn(pattern, VIDEO_PATTERNS, column, PANEL_Y, PANEL_LINES);
+		Video_WriteColumn(s_Colour, VIDEO_COLOURS, column, PANEL_Y, PANEL_LINES);
+		pattern += PANEL_LINES;
+	}
+	s_KeysChanged = FALSE;
+}
+
+//-----------------------------------------------------------------------------
+
+void Board_Initialize(const u8* patterns)
+{
+	u8* to = PLACE_KEYS;
+	for (u8 i = 0; i < PANEL_COLUMNS; ++i)
+		for (u8 line = 0; line < PANEL_LINES; ++line)
+			*to++ = patterns[STRIP(PANEL_COLUMN + i, PANEL_Y + line)];
+	s_RowsUsed = 0;
+	s_Outlined = NO_ROW;
+	s_KeysChanged = FALSE;
+}
+
+void Board_Reset(void)
+{
+	Video_HideCursor();
+	if (s_KeysChanged)
+		RestoreKeys();
+	if (s_Outlined != NO_ROW)
+		RemoveOutline();
+	for (u8 row = 0; row < s_RowsUsed; ++row)
+		for (u8 i = 0; i < WORD_LENGTH; ++i)
+			DrawTile(BOARD_COLUMN + i * CELL, ROW_Y(row), GLYPH_BLANK, TILE_EMPTY, HEIGHT_20, FALSE);
+	s_RowsUsed = 0;
+}

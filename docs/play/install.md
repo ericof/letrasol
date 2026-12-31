@@ -13,7 +13,7 @@ LETRASOL is a cartridge for the MSX2: a 512 KB ROM file, `letrasol.rom`. You can
 | Your computer | Version | State |
 |---|---|---|
 | MSX2, MSX2+ or turbo R | `letrasol.rom`, a cartridge | Ready to play: read on |
-| MSX1 with 64 KB of RAM and a disk drive | A disk | Being made: nothing to download yet |
+| MSX1 with 64 KB of RAM and a disk drive | A disk | Being made: nothing to download yet, but you can [build it](../getting-started.md#the-msx1-version) |
 
 The MSX1 version is a separate game file, with its own pictures: see [how it will look](../game-design.md#the-msx1-version) and [the plan](../msx1-plan.md). The rest of this page is about the MSX2 version.
 

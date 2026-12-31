@@ -28,17 +28,29 @@ main.c ── screens.c ─┬─ board.c ──── video.c ─┬─ bank.c 
 
 ## The MSX1 version
 
-A separate program, in `msx1/src/`. It shares `data/`, and will share `src/rules.c`.
+A separate program, in `msx1/src/`. It shares `data/`, `src/rules.c` and `src/controls.c`.
 
 | File | What it does | Knows about the MSX |
 |---|---|---|
-| `main.c` | Starts everything. For now, shows the title | yes |
+| `main.c` | Starts everything | yes |
+| `screens.c` | The title and the rounds | yes |
+| `board.c` | Tiles, on-screen keyboard, messages and result panel | yes |
 | `disk.c` | Reads files under MSX-DOS 1, and catches the disk errors | yes |
-| `video.c` | SCREEN 2 | yes |
+| `video.c` | SCREEN 2, text and sprites | yes |
+| `sound.c` | The screen interrupt. For now, it only watches the keyboard | yes |
+| `places.h` | Where the words and the day colours are in memory | yes |
 | `stop.c` | Goes back to MSX-DOS, with a message if something is wrong | yes |
 | `lexicon.c` | Finds words in the packed list | **no** |
 
 After the program come its variables, 22 KB for the words of one language, and 6 KB for the day colours of the game's picture. That last part is also where a picture waits on its way to video memory. The stack is at the top. `tools/check_msx1.py` keeps the program within its budget.
+
+Three things are unlike the MSX2 version:
+
+- **The interrupt goes through the jump at 0038h.** The hooks of the BIOS run with the BIOS in place of the program. `Sound_Finalize` gives the address back, so call it before every way out to MSX-DOS.
+- **The interrupt does nothing while the disk is read** (`g_DiskBusy`). Any longer and the disk misses a sector and turns once more, which doubles the time. `Controls_CatchUp` then counts what was typed meanwhile.
+- **The colours of the sky at a tile's edge come from `GAME.DAY`** in memory, never from video memory.
+
+The texts and tables are in `msx1/gen/text.c` and `msx1/gen/tables.c`.
 
 ## A round
 

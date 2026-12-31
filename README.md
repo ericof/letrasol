@@ -34,7 +34,7 @@ It runs in SCREEN 5 from a 512 KB ASCII-8 cartridge, and is written in C with [M
 
 You can play full rounds in all three languages. Joystick, saved scores and flipping the board's tiles are still to do: see the [roadmap](docs/roadmap.md).
 
-A version for the MSX1 is being made, with nothing to play yet: see [its plan](docs/msx1-plan.md).
+A version for the MSX1 is being made. It plays full rounds in English, and you have to build it yourself for now: see [Getting started](docs/getting-started.md#the-msx1-version) and [its plan](docs/msx1-plan.md).
 
 The word lists are short starter lists, and the game accepts any five letters as a guess until you add a full list. See [Words](docs/words.md).
 

@@ -33,6 +33,6 @@ Each word is a base-27 number in 3 bytes, high byte first. Lists are sorted, so 
 
 ### On the MSX1
 
-The MSX1 version keeps one language in memory, so its files are packed tighter: `msx1/gen/WORDS.EN`, `.PT` and `.ES`, made by `pack_words` in `tools/build_msx1.py`. Words are grouped by their first two letters, and each one stores only its distance from the word before, in one or two bytes. One more bit says whether the word can be an answer.
+The MSX1 version keeps one language in memory, so its files are packed tighter: `msx1/gen/disk/WORDS.EN`, `.PT` and `.ES`, made by `pack_words` in `tools/build_msx1.py`. Words are grouped by their first two letters, and each one stores only its distance from the word before, in one or two bytes. One more bit says whether the word can be an answer.
 
 A language must fit in 22 KB. A list of 8,500 English words takes 14.3 KB. When a list is too long, `make assets` stops and says about how many words to remove.

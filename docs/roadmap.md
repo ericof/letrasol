@@ -52,7 +52,7 @@ What `docs/design/title-animation.gif` shows, in `src/logo.c`. The menu answers 
 
 ## 8. A version for the MSX1
 
-It has a plan of its own, in phases: [LETRASOL for MSX1](msx1-plan.md). Phases 1 to 3 are done: the pictures and the words, the word search, and the title loaded from disk.
+It has a plan of its own, in phases: [LETRASOL for MSX1](msx1-plan.md). Phases 1 to 4 are done: you can play full rounds in English.
 
 ## Later
 

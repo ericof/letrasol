@@ -93,7 +93,7 @@ def test_word_file_gives_back_the_lists(lang):
     extra = folder / "accepted.txt"
     accepted = words.read(extra) if extra.exists() else []
     # The committed file, which is what goes on the disk.
-    data = (ROOT / f"msx1/gen/WORDS.{lang.upper()}").read_bytes()
+    data = (ROOT / f"msx1/gen/disk/WORDS.{lang.upper()}").read_bytes()
     assert unpack(data) == (
         sorted({*answers, *accepted}, key=words.code),
         answers,
@@ -196,7 +196,7 @@ def test_only_answers_accepts_anything(lib, tmp_path):
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_search_finds_every_answer_on_the_disk(lib, lang):
-    data = (ROOT / f"msx1/gen/WORDS.{lang.upper()}").read_bytes()
+    data = (ROOT / f"msx1/gen/disk/WORDS.{lang.upper()}").read_bytes()
     answers = words.read(ROOT / "data/words" / lang / "answers.txt")
     assert all_answers(lib, data) == sorted(answers, key=words.code)
 
@@ -265,6 +265,61 @@ def test_night_clash_is_an_error(monkeypatch):
         build_msx1.game_files()
 
 
+# The tables of the program
+
+
+def shown_line(patterns, colours, line):
+    """The 16 pixels of a tile's first two strips."""
+    fill, ink = colours[line] & 0x0F, colours[line] >> 4
+    return [
+        ink if patterns[strip * 20 + line] & 0x80 >> i else fill
+        for strip in (0, 1)
+        for i in range(8)
+    ]
+
+
+@pytest.mark.parametrize("kind", build_msx1.SHADES)
+def test_tiles_are_the_drawing(kind):
+    """The letters and colours of the game, put together, against the mock-ups."""
+    _, colours = build_msx1.flip_tables()
+    colours = colours[list(build_msx1.SHADES).index(kind) * 4 * 20 :]
+    for ch in "AWQ" if kind != "EMPTY" else " ":
+        art_msx1.tile(0, 0, ch.strip(), kind.lower())
+        patterns = build_msx1.tile_letter(ch) if ch != " " else [0] * 40
+        for line in range(1, 19):  # the first and last have round corners
+            # The line under a typed letter is a pixel wider in the game.
+            drawn = art_msx1.col[line][1:16]
+            assert shown_line(patterns, colours, line)[1:] == drawn, (ch, line)
+
+
+def test_flip_shrinks_to_the_middle():
+    lines, colours = build_msx1.flip_tables()
+    assert lines[:20] == list(range(20))
+    correct = colours[list(build_msx1.SHADES).index("CORRECT") * 4 * 20 :]
+    for n, height in enumerate(build_msx1.HEIGHTS):
+        top = (20 - height) // 2
+        filled = [y for y in range(20) if correct[n * 20 + y] & 0x0F != BLACK]
+        assert filled == list(range(top, top + height))
+
+
+def test_small_letters_are_the_drawing():
+    for ch in "AQ5!":
+        art_msx1.rect(0, 0, 8, 16, BLACK)
+        art_msx1.glyphs(0, 3, ch, art_msx1.WHITE)
+        drawn = [
+            build_msx1.bits([dot != BLACK for dot in art_msx1.col[y][:8]])
+            for y in range(build_msx1.SMALL_ROWS)
+        ]
+        assert build_msx1.small_letter(ch) == drawn, ch
+
+
+@pytest.mark.parametrize(("accented", "plain"), ["ÊE", "ÇC", "ÃA"])
+def test_small_accents_leave_the_letter(accented, plain):
+    marked, bare = (build_msx1.small_letter(ch) for ch in (accented, plain))
+    assert marked[3:10] == bare[3:10]
+    assert any(marked[:3] + marked[10:])
+
+
 # The check of the build
 
 
@@ -276,7 +331,7 @@ def build_map(program, variables):
 
 @pytest.fixture
 def disk(tmp_path):
-    for path in (ROOT / "msx1/gen").iterdir():
+    for path in (ROOT / "msx1/gen/disk").iterdir():
         (tmp_path / path.name).write_bytes(path.read_bytes())
     for name in ("letrasol.com", "MSXDOS.SYS", "COMMAND.COM", "autoexec.bat"):
         (tmp_path / name).write_bytes(b"x")

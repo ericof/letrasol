@@ -33,39 +33,59 @@ u16 Lexicon_Answers(const u8* data)
 	return Number(data + AT_ANSWERS);
 }
 
+// The number of the word that is answer `n`, from the bits that say which are.
+static u16 FindAnswer(const u8* bits, u16 n)
+{
+	u16 word = 0;
+	for (;; word += 8)
+	{
+		u8 answers = *bits++;
+		for (u8 i = 0; answers; ++i, answers >>= 1)
+			if ((answers & 1) && n-- == 0)
+				return word + i;
+	}
+}
+
+// Where the word `count` places further is; 0 means 256. Small, so that everything
+// is in registers: a full list has thousands of words to walk over.
+static const u8* Skip(const u8* at, u8 count)
+{
+	do
+	{
+		if (*at++ & TWO_BYTES)
+			++at;
+	} while (--count);
+	return at;
+}
+
+// Adding up all the words before the answer would take a second with a full list.
+// This only walks over them, and then adds up those of the answer's own pair.
 void Lexicon_GetAnswer(const u8* data, u16 n, u8* letters)
 {
 	const u8* index = data + AT_INDEX;
-	const u8* at = data + AT_WORDS;
-	const u8* bits = at + Number(index + PAIRS * 2);
-	u8 mask = 1;
+	const u8* words = data + AT_WORDS;
+	const u8* wanted = words;
+	u16 before = FindAnswer(words + Number(index + PAIRS * 2), n);
+	for (u8 blocks = (u8)(before >> 8); blocks; --blocks)
+		wanted = Skip(wanted, 0);
+	if ((u8)before)
+		wanted = Skip(wanted, (u8)before);
 
-	for (u16 pair = 0; pair < PAIRS; ++pair)
-	{
-		index += 2;
-		const u8* end = data + AT_WORDS + Number(index);
-		u16 value = 0;
-		while (at != end)
-		{
-			at = Next(at, &value);
-			if ((*bits & mask) && n-- == 0)
-			{
-				letters[0] = (u8)(pair / ALPHABET);
-				letters[1] = (u8)(pair % ALPHABET);
-				letters[4] = (u8)(value % ALPHABET);
-				value /= ALPHABET;
-				letters[2] = (u8)(value / ALPHABET);
-				letters[3] = (u8)(value % ALPHABET);
-				return;
-			}
-			mask = (u8)(mask << 1);
-			if (mask == 0)
-			{
-				mask = 1;
-				++bits;
-			}
-		}
-	}
+	u16 pair = 0, offset = wanted - words;
+	for (; Number(index + 2) <= offset; index += 2)
+		++pair;
+
+	const u8* at = words + Number(index);
+	u16 value = 0;
+	while (at <= wanted)
+		at = Next(at, &value);
+
+	letters[0] = (u8)(pair / ALPHABET);
+	letters[1] = (u8)(pair % ALPHABET);
+	letters[4] = (u8)(value % ALPHABET);
+	value /= ALPHABET;
+	letters[2] = (u8)(value / ALPHABET);
+	letters[3] = (u8)(value % ALPHABET);
 }
 
 bool Lexicon_Accepts(const u8* data, const u8* letters)

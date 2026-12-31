@@ -4,7 +4,7 @@
 
 1. The program and its variables must keep to the memory budget of
    docs/msx1-plan.md. The words have their own check, in build_msx1.py.
-2. Every file of msx1/gen/ must be on the disk, unchanged. MSXgl can report
+2. Every file of msx1/gen/disk/ must be on the disk, unchanged. MSXgl can report
    success without them.
 3. The files must fit on a 360 KB disk.
 """
@@ -39,7 +39,7 @@ def check(map_text, disk):
         if size > limit
     ]
     files = {path.name.upper(): path for path in disk.iterdir()}
-    for source in sorted((ROOT / "msx1/gen").iterdir()):
+    for source in sorted((ROOT / "msx1/gen/disk").iterdir()):
         copy = files.get(source.name)
         if copy is None or copy.read_bytes() != source.read_bytes():
             problems.append(f"{source.name} is missing from the disk, or different.")

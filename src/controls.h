@@ -18,3 +18,7 @@ u8 Controls_Read(void);
 // Watches for key presses without taking a character. The screen interrupt
 // calls it every frame, so a quick tap counts even while the game is busy.
 void Controls_Poll(void);
+
+// For the MSX1 version, after a time without Controls_Poll: what was typed
+// meanwhile counts.
+void Controls_CatchUp(void);

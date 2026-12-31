@@ -2,6 +2,7 @@
 #include "bios.h"
 #include "disk.h"
 #include "dos.h"
+#include "sound.h"
 
 #define DOS_DIRECT_INPUT 0x07 // waits for a key, without showing it
 
@@ -20,6 +21,7 @@ static void WaitAndExit(void)
 
 void Stop_Quit(void)
 {
+	Sound_Finalize();
 	Disk_Finalize();
 	Bios(R_KILBUF);
 	Bios(R_INITXT);
@@ -28,6 +30,7 @@ void Stop_Quit(void)
 
 void Stop_File(const c8* name, u8 problem)
 {
+	Sound_Finalize();
 	Disk_Finalize();
 	Bios(R_INITXT);
 	DOS_StringOutput(problem == DISK_MISSING ? "This disk has no file $" : "Cannot read the file $");

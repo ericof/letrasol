@@ -11,7 +11,7 @@ Everything in `gen/` is made by `make assets` from these sources:
 | Music | `data/music.toml` | `make assets` |
 | Pictures of the MSX1 version | `tools/art_msx1.py` | `make assets` and `make design` |
 
-The files of the [MSX1 version](msx1-plan.md)'s disk are in `msx1/gen/`, made by the same command with `tools/build_msx1.py`. It uses the same words and the same fonts, so a change to `tools/art.py` or `data/words/` can change both folders.
+The files of the [MSX1 version](msx1-plan.md)'s disk are in `msx1/gen/disk/`, and its fonts, tables and texts in `msx1/gen/`. The same command makes them, with `tools/build_msx1.py`. It uses the same words and the same fonts, so a change to `tools/art.py` or `data/words/` can change both folders.
 
 Commit `gen/` and `msx1/gen/` with the change. MSXDEVStudio builds from it directly, and `make check` fails if one is out of date.
 

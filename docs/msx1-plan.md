@@ -92,13 +92,13 @@ tools/build_msx1.py   pictures, texts and words for MSX1
 tests/test_msx1.py
 ```
 
-Shared with the MSX2 version, not copied: `src/rules.c`, `src/controls.c` if it compiles unchanged, `data/`, `tools/words.py`, `tools/art.py`.
+Shared with the MSX2 version, not copied: `src/rules.c`, `src/controls.c` (with a small part of its own for MSX-DOS), `data/`, `tools/words.py`, `tools/art.py`.
 
 ---
 
 ## Phase 1: pictures and words, on the computer only: done
 
-The files are in `msx1/gen/`: `TITLE.PAT`, `TITLE.COL`, `GAME.PAT`, `GAME.COL`, `GAME.DAY` with the day colour codes, `NIGHT.TAB` with the two night tables, and `WORDS.EN`, `.PT` and `.ES`. The far hills turn blue at night, which left no strip without an exact night colour. `strip` and `pack_words` in `tools/build_msx1.py` describe the formats.
+The files are in `msx1/gen/disk/`: `TITLE.PAT`, `TITLE.COL`, `GAME.PAT`, `GAME.COL`, `GAME.DAY` with the day colour codes, `NIGHT.TAB` with the two night tables, and `WORDS.EN`, `.PT` and `.ES`. The far hills turn blue at night, which left no strip without an exact night colour. `strip` and `pack_words` in `tools/build_msx1.py` describe the formats.
 
 **Do**
 
@@ -170,7 +170,24 @@ For now, a key on the title goes back to MSX-DOS.
 
 **On a Mac:** MSXgl's disk image tool does not run. Use the folder `emul/dos1` as the disk, as `make rundisk` does in the prototype.
 
-## Phase 4: a full game
+## Phase 4: a full game: done, except publishing it
+
+`make msx1-run` plays rounds in English. Measured in openMSX on the Expert DD Plus, at 60 Hz:
+
+| What | Frames |
+|---|---|
+| A row flips | 38 |
+| "Is this a word?", with 8,507 words | 2.5 at most |
+| Finding an answer, with 8,507 words | 19 |
+| Clearing the board for a new round | 21 to 30 |
+
+The same rounds play on a Panasonic FS-A1GT. What differs from the list below:
+
+- An absent key is drawn again, not only coloured: it is dark blue on black, and the other keys are black on a colour.
+- `src/controls.c` has a small part for MSX-DOS, which cannot call the BIOS directly. The MSX2 ROM is the same byte for byte.
+- A key tapped for less than about a tenth of a second while the disk is being read can be lost: the disk stops interrupts.
+
+The program takes 13.1 of its 14 KB. Phases 5 to 7 need more: raise the limit in `tools/check_msx1.py` with some of the 4 KB that no part uses.
 
 **Do**
 
@@ -188,7 +205,7 @@ For now, a key on the title goes back to MSX-DOS.
 
 **Documentation**
 
-- Publish the development build of the MSX1 version beside the MSX2 one, and offer both on the site. First check how WebMSX opens a disk from an address, and that its MSX1 starts it.
+- Publish the development build of the MSX1 version beside the MSX2 one, and offer both on the site. First check how WebMSX opens a disk from an address, and that its MSX1 starts it. **Waiting:** the disk starts with Microsoft's `MSXDOS.SYS` and `COMMAND.COM`, so publishing it needs the first decision above. WebMSX's README offers `MACHINE=MSX1` with `DISKA_FILES_URL`, which makes a disk from a ZIP of files, so no disk image may be needed. Not tried yet.
 
 **Not now:** nightfall, confetti, sound, other languages.
 

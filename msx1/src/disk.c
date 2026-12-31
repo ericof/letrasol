@@ -29,12 +29,14 @@ static const u8 s_HandlerCode[] =
 
 extern void* g_DOS_ErrorStack; // in MSXgl's dos.c, but not in its header
 
+volatile bool g_DiskBusy;
 static DOS_FCB s_File;
 static volatile u8* s_Failed;
 static u16 s_DosHandler;
 
 void Disk_Initialize(u16 top)
 {
+	g_DiskBusy = FALSE;
 	u8* handler = (u8*)(top - DISK_RESERVED);
 	s_Failed = handler + CODE_SIZE;
 	*s_Failed = 0;
@@ -69,7 +71,7 @@ static u8 Open(const c8* name)
 
 // Files are only read, so there is nothing to close.
 
-u8 Disk_LoadRam(const c8* name, u8* to, u16 room)
+static u8 Load(const c8* name, u8* to, u16 room)
 {
 	u8 result = Open(name);
 	if (result != DISK_OK)
@@ -81,6 +83,14 @@ u8 Disk_LoadRam(const c8* name, u8* to, u16 room)
 	DOS_SetTransferAddr(to);
 	u16 got = DOS_RandomBlockReadFCB(&s_File, size);
 	return (got == size && !*s_Failed) ? DISK_OK : DISK_UNREADABLE;
+}
+
+u8 Disk_LoadRam(const c8* name, u8* to, u16 room)
+{
+	g_DiskBusy = TRUE;
+	u8 result = Load(name, to, room);
+	g_DiskBusy = FALSE;
+	return result;
 }
 
 u8 Disk_LoadVideo(const c8* name, u16 to, u16 size, u8* buffer)

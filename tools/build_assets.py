@@ -114,6 +114,15 @@ def draw_small(x, y, ch, ink):
     art.text(x, y + 3, ch, ink)
 
 
+def big_letter(ch):
+    """The 10x14 dots of a character of the big font."""
+    if ch != "Ñ":
+        return art.big(ch)
+    letter = art.big("N")  # squeezed, to make room for the tilde
+    tilde = [[0, 0, 1, 1, 1, 0, 0, 1, 1, 0], [0, 1, 1, 0, 1, 1, 1, 1, 0, 0]]
+    return [*tilde, [0] * 10, [0] * 10, *letter[:3], *letter[5:12]]
+
+
 def draw_atlas():
     """Tiles, keys and both fonts. Colour 0 is see-through when copied."""
     for i, (fill, edge) in enumerate(TILE_FILLS):
@@ -123,12 +132,7 @@ def draw_atlas():
     art.box(WIDE_KEY_X, 0, 28, art.KH, art.WHITE)
     for i, ch in enumerate(CHARSET[:BIG_COUNT]):
         x, y = i % BIG_PER_ROW * BIG_W, BIG_Y + i // BIG_PER_ROW * BIG_H
-        bits = art.big("N" if ch == "Ñ" else ch)
-        if ch == "Ñ":  # squeeze the letter to make room for the tilde
-            bits = [[0] * 10] * 4 + bits[:3] + bits[5:12]
-            bits = bits[:14]
-            bits[0] = [0, 0, 1, 1, 1, 0, 0, 1, 1, 0]
-            bits[1] = [0, 1, 1, 0, 1, 1, 1, 1, 0, 0]
+        bits = big_letter(ch)
         art.glyph(x + 1, y + 1, bits, art.DARK)
         art.glyph(x, y, bits, art.WHITE)
     for n, ink in enumerate(INKS):
@@ -296,9 +300,26 @@ def credits_text(version, limit):
 
 
 def text_files():
-    table = tomllib.loads((ROOT / "data/text.toml").read_text(encoding="utf-8"))
-    out = [BANNER, '#include "../src/platform.h"\n#include "text.h"\n\n']
-    names = []
+    """The texts of the MSX2 version: text.c and text.h."""
+    table = text_table()
+    out, head = language_texts(table)
+    version = game_version((ROOT / "version.txt").read_text(encoding="utf-8").strip())
+    about, about_head = about_text(table["about"], version)
+    credit, credit_head = credits_text("msx2", art.CREDIT_LIMIT)
+    source = '#include "../src/platform.h"\n#include "text.h"\n\n'
+    return {
+        "text.c": BANNER + source + out + "\n" + about + "\n" + credit,
+        "text.h": BANNER + head + about_head + credit_head,
+    }
+
+
+def text_table():
+    return tomllib.loads((ROOT / "data/text.toml").read_text(encoding="utf-8"))
+
+
+def language_texts(table):
+    """The messages of every language as C, then the declarations."""
+    out, names = [], []
     for lang in LANGS:
         row = []
         for key in TEXT_KEYS:
@@ -324,8 +345,7 @@ def text_files():
     )
     enum = ", ".join("TEXT_" + k.upper() for k in TEXT_KEYS)
     head = (
-        BANNER
-        + "#pragma once\n\n"
+        "#pragma once\n\n"
         + "enum { "
         + ", ".join("LANG_" + n.upper() for n in LANGS)
         + ", LANG_COUNT };\n"
@@ -333,22 +353,24 @@ def text_files():
         + "// Texts are glyph numbers (see gen/atlas.h), ended by GLYPH_END.\n"
         + "extern const u8* const g_Text[LANG_COUNT][TEXT_COUNT];\n"
     )
-    version = game_version((ROOT / "version.txt").read_text(encoding="utf-8").strip())
-    about, about_head = about_text(table["about"], version)
-    credit, credit_head = credits_text("msx2", art.CREDIT_LIMIT)
-    out.append("\n" + about + "\n" + credit)
-    return {"text.c": "".join(out), "text.h": head + about_head + credit_head}
+    return "".join(out), head
+
+
+# How glyphs are numbered, in both versions of the game.
+GLYPHS = {
+    "GLYPH_SPACE": SPACE,
+    "GLYPH_END": END,
+    "GLYPH_DIGIT_0": CHARSET.index("0"),
+    "GLYPH_SLASH": CHARSET.index("/"),
+    "LETTER_COUNT": len(words.ALPHABET),
+    "LETTER_X": words.ALPHABET.index("X"),
+    "LETTER_N_TILDE": words.ALPHABET.index("Ñ"),
+}
 
 
 def atlas_header():
     values = {
-        "GLYPH_SPACE": SPACE,
-        "GLYPH_END": END,
-        "GLYPH_DIGIT_0": CHARSET.index("0"),
-        "GLYPH_SLASH": CHARSET.index("/"),
-        "LETTER_COUNT": len(words.ALPHABET),
-        "LETTER_X": words.ALPHABET.index("X"),
-        "LETTER_N_TILDE": words.ALPHABET.index("Ñ"),
+        **GLYPHS,
         "ATLAS_H": ATLAS_H,
         "ATLAS_TILE": art.TILE,
         "ATLAS_KEY_W": art.KW,
@@ -538,6 +560,7 @@ def update(out, files, check):
     stale = []
     for name, data in files.items():
         path = out / name
+        path.parent.mkdir(exist_ok=True)
         if path.exists() and path.read_bytes() == data:
             continue  # keep the timestamp, so MSXgl does not recompile for nothing
         stale.append(f"{folder}/{name}")
