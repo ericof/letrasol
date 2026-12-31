@@ -44,6 +44,23 @@ The ROM is `emul/rom/letrasol.rom`. `make run` uses the free C-BIOS machine. To 
 make run MACHINE=Philips_NMS_8250
 ```
 
+### The MSX1 version
+
+It is [being made](msx1-plan.md) in the `msx1/` folder: so far it loads from disk and shows the title.
+
+```sh
+make msx1-run      # build, then open openMSX
+make msx1-build    # only build
+```
+
+The disk is the folder `msx1/emul/dos1`, with MSX-DOS, the game and its files. openMSX can use a folder as a disk.
+
+C-BIOS cannot read disks, so this needs the BIOS files of a real machine in openMSX's `systemroms` folder. The default is the Gradiente Expert DD Plus, an MSX1 with 64 KB and a disk drive. To use another:
+
+```sh
+make msx1-run MACHINE=Panasonic_FS-A1GT
+```
+
 ## Using MSXDEVStudio
 
 Open `letrasol.msxproj`. On a Mac, or on Linux with MSXgl from Git, set **Toolchain Settings > Node override** to `~/.msxgl-tools/node`, written out as a full path.
@@ -61,5 +78,6 @@ The IDE does not run `make assets`. Run it yourself after changing artwork, text
 | `Run 'make setup' first` | Do that |
 | `... is missing from the ROM` | MSXgl used an old MSXhex. Run `make setup` |
 | `Out of date: gen/...` | Run `make assets` and commit the result |
+| `Couldn't find ROM file`, from `make msx1-run` | Add that machine's BIOS files to openMSX, or name another machine with `MACHINE=` |
 | `The program has grown into bank 3` | See [Memory map](memory-map.md) |
 | Works in one emulator, not in another | Look for a static variable that is never set: see [Architecture](architecture.md#rules-to-keep) |

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import art_msx1
 import build_msx1
+import check_msx1
 import ctypes
 import pytest
 import random
@@ -262,3 +263,48 @@ def test_night_clash_is_an_error(monkeypatch):
     monkeypatch.setattr(build_msx1, "FAR_HILLS_NIGHT", BLACK)
     with pytest.raises(SystemExit, match="83 strips"):
         build_msx1.game_files()
+
+
+# The check of the build
+
+
+def build_map(program, variables):
+    """The two lines of SDCC's map that matter."""
+    data = check_msx1.START + program
+    return f"     {data:08X}  s__DATA\n     {data + variables:08X}  s__HEAP\n"
+
+
+@pytest.fixture
+def disk(tmp_path):
+    for path in (ROOT / "msx1/gen").iterdir():
+        (tmp_path / path.name).write_bytes(path.read_bytes())
+    for name in ("letrasol.com", "MSXDOS.SYS", "COMMAND.COM", "autoexec.bat"):
+        (tmp_path / name).write_bytes(b"x")
+    return tmp_path
+
+
+def test_good_build(disk):
+    limits = check_msx1.PROGRAM_LIMIT, check_msx1.VARIABLES_LIMIT
+    assert check_msx1.check(build_map(*limits), disk)[0] == []
+
+
+@pytest.mark.parametrize(
+    ("program", "variables", "problem"),
+    [
+        (check_msx1.PROGRAM_LIMIT + 1, 0, "The program takes"),
+        (0, check_msx1.VARIABLES_LIMIT + 1, "The space for variables takes"),
+    ],
+)
+def test_build_over_budget(disk, program, variables, problem):
+    (found,) = check_msx1.check(build_map(program, variables), disk)[0]
+    assert found.startswith(problem)
+
+
+def test_build_with_bad_disk(disk):
+    (disk / "TITLE.PAT").write_bytes(b"old")
+    (disk / "WORDS.ES").unlink()
+    (disk / "MSXDOS.SYS").unlink()
+    (disk / "big").write_bytes(bytes(check_msx1.DISK_LIMIT))
+    problems = check_msx1.check(build_map(1, 1), disk)[0]
+    found = [problem.split()[0] for problem in problems]
+    assert found == ["TITLE.PAT", "WORDS.ES", "MSXDOS.SYS", "The"]

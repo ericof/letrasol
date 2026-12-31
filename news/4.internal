@@ -1,1 +1,1 @@
-Added `tools/build_msx1.py`, the start of the MSX1 version: it packs the title, the game screen with its night colours, and the words of each language into `msx1/gen/`. Added the MSX1 word search, in plain C and tested on the computer. @ericof
+Added `tools/build_msx1.py`, the start of the MSX1 version: it packs the title, the game screen with its night colours, and the words of each language into `msx1/gen/`. Added the MSX1 word search, in plain C and tested on the computer, and the program that loads from disk and shows the title: `make msx1-run`. @ericof

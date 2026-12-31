@@ -26,14 +26,14 @@ Use the default if there is no answer. Ask again before phase 8 for the first on
 
 ## What is already proven
 
-Measured in WebMSX on emulated MSX1 machines. Nothing here has run on real hardware or in openMSX.
+Measured in WebMSX on emulated MSX1 machines. The prototype and phase 3 also run in openMSX, on a Gradiente Expert DD Plus. Nothing has run on real hardware.
 
 - Tiles flip with no colour clash: a row takes 38 frames, the best possible.
 - Night falls line by line around played tiles: 96 frames, the best possible.
 - Drawing one tile takes 0.62 of a frame at 60 Hz. The first version took 2.2, because it did arithmetic for each line. **Look things up; do not compute them.**
 - The same program works as a cartridge and as an MSX-DOS program on a disk, at the same speed.
 - MSXgl can compile files outside the project folder, so `src/rules.c` can be shared: `"../src/rules"` in `ProjModules`.
-- Under MSX-DOS 1 with WebMSX's disk drive, programs can use 0100h to D606h: 53 KB. A machine with other disk hardware may offer less.
+- Under MSX-DOS 1 with WebMSX's disk drive, or the Expert DD Plus's, programs can use 0100h to D606h: 53 KB. A machine with other disk hardware may offer less.
 
 ## Hardware rules
 
@@ -145,7 +145,14 @@ On a 4,389-word English list the differences take 1.55 bytes a word, and longer 
 
 **Not now:** speed. Measure it in phase 4.
 
-## Phase 3: load from disk and show
+## Phase 3: load from disk and show: done
+
+`make msx1-run` starts it. Two things differ from the list below, because of what the emulated machines showed:
+
+- Pictures are read whole, into the place of the day colours, not through 512 bytes. The title then takes 1.5 seconds on the Expert instead of 5.3: in pieces, the disk turns once more for each.
+- A disk error never goes back to MSX-DOS. The turbo R's disk ROM asks for ever when the answer is "ignore" and there is no disk. `disk.c` returns straight to the game with the stack it had before the call.
+
+For now, a key on the title goes back to MSX-DOS.
 
 **Do**
 

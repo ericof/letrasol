@@ -58,7 +58,7 @@ msxgl:
 
 .PHONY: clean
 clean: ## Remove everything the build makes, except gen/
-	rm -rf out emul letrasol_rawdef.h docs/_build docs/_generated
+	rm -rf out emul letrasol_rawdef.h docs/_build docs/_generated msx1/out msx1/emul
 
 .PHONY: clean-venv
 clean-venv: ## Remove the Python virtual environment and caches
@@ -84,6 +84,18 @@ rebuild: clean build ## Build the ROM from scratch
 .PHONY: run
 run: build ## Build, then play in openMSX (MACHINE=... for another MSX2)
 	"$(OPENMSX)" -machine $(MACHINE) -carta $(ROM) -romtype ascii8
+
+# The MSX1 version has a Makefile of its own. MACHINE is passed on only when it
+# is given on the command line: the default above is an MSX2.
+MSX1_MACHINE := $(if $(filter command line,$(origin MACHINE)),MACHINE=$(MACHINE))
+
+.PHONY: msx1-build
+msx1-build: msxgl assets ## Build the MSX1 version's disk, as a folder
+	@$(MAKE) --no-print-directory -C msx1 build MSXGL="$(abspath $(MSXGL))" NODE="$(NODE)"
+
+.PHONY: msx1-run
+msx1-run: msxgl assets ## Build the MSX1 version, then play in openMSX (MACHINE=... for another MSX1)
+	@$(MAKE) --no-print-directory -C msx1 run MSXGL="$(abspath $(MSXGL))" NODE="$(NODE)" $(MSX1_MACHINE)
 
 .PHONY: version
 version: ## Print the game's version

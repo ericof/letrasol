@@ -26,6 +26,20 @@ main.c ── screens.c ─┬─ board.c ──── video.c ─┬─ bank.c 
 
 `rules.c` and `lexicon.c` are plain C. `make test` compiles them for your computer and checks them there, which takes a second and needs no emulator.
 
+## The MSX1 version
+
+A separate program, in `msx1/src/`. It shares `data/`, and will share `src/rules.c`.
+
+| File | What it does | Knows about the MSX |
+|---|---|---|
+| `main.c` | Starts everything. For now, shows the title | yes |
+| `disk.c` | Reads files under MSX-DOS 1, and catches the disk errors | yes |
+| `video.c` | SCREEN 2 | yes |
+| `stop.c` | Goes back to MSX-DOS, with a message if something is wrong | yes |
+| `lexicon.c` | Finds words in the packed list | **no** |
+
+After the program come its variables, 22 KB for the words of one language, and 6 KB for the day colours of the game's picture. That last part is also where a picture waits on its way to video memory. The stack is at the top. `tools/check_msx1.py` keeps the program within its budget.
+
 ## A round
 
 1. `PlayRound` picks an answer from the language's list.

@@ -8,6 +8,7 @@ A word game for the MSX2 in C (SDCC, MSXgl), with Python tools for the data.
 - `make format` and `make lint`: ruff on `tools/` and `tests/`. Run both after editing Python
 - `make build`: build the ROM and check its contents
 - `make run`: play it in openMSX
+- `make msx1-build` and `make msx1-run`: the same for the MSX1 version, in `msx1/`. It needs a machine with a disk drive, not C-BIOS
 - `make assets`: after editing `tools/art.py`, `tools/art_msx1.py`, `data/` or `files.rawFiles` in `letrasol.msxproj`
 - `make docs`: build the documentation site with Sphinx; warnings are errors. `make docs-live` rebuilds it while you write
 - `make screenshots`: after a change that shows on the screen, retake the pictures in `docs/_static/screens/` in openMSX

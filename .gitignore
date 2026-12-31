@@ -1,6 +1,8 @@
 # Build output
 /out/
 /emul/
+/msx1/out/
+/msx1/emul/
 /letrasol_rawdef.h
 /docs/_build/
 # Written at deploy time by tools/pages.py
