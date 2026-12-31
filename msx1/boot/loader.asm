@@ -4,7 +4,7 @@
 ; together by tools/pack_msx1.py:
 ;
 ;   8800h  this loader, up to KERNEL_AT
-;   8900h  the kernel below, which goes to KERNEL
+;   8980h  the kernel below, which goes to KERNEL
 ;   8B00h  the game, built by MSXgl as an MSX-DOS program, which goes to 0100h
 ;
 ; The game wants RAM from 0000h up. The BIOS and the disk's ROM want their own
@@ -13,13 +13,14 @@
 
 	.module	loader
 
-KERNEL    = 0xD200	; also in msx1/src/places.h
+KERNEL    = 0xD800	; also in msx1/src/places.h
 IMAGE     = 0x8800
-KERNEL_AT = 0x8900
+KERNEL_AT = 0x8980
 GAME_AT   = 0x8B00
 KERNEL_SIZE = GAME_AT - KERNEL_AT
 
 CHPUT     = 0x00A2
+REGION    = 0x002B	; bit 7: 50 Hz
 SLOTS     = 0xA8	; port: the slot of each 16 KB, 2 bits for each
 SUBSLOTS  = 0xFFFF	; the same inside the slot at C000h, read upside down
 RAMAD0    = 0xF341	; where the RAM for 0000h is. The disk's ROM found it
@@ -29,7 +30,10 @@ DISK      = 0xF37D	; the functions of the disk's ROM
 EXPTBL    = 0xFCC1	; bit 7: this slot has slots inside
 
 PRINT     = 0x09	; functions
-OPEN      = 0x0F
+OPEN      = 0x0F	; these five take an FCB
+CLOSE     = 0x10
+CREATE    = 0x16
+WRITE     = 0x26
 READ      = 0x27
 FCB_SIZE  = 37
 FAILED    = 0xFE	; what a function returns after a disk error
@@ -43,6 +47,8 @@ game_size:
 	.dw	0		; written by tools/pack_msx1.py
 start:
 	di
+	ld	a, (REGION)
+	ld	(region), a
 	ld	hl, #KERNEL_AT
 	ld	de, #KERNEL
 	ld	bc, #KERNEL_SIZE
@@ -98,6 +104,8 @@ switch:
 	call	z, test
 	jr	nz, no_ram
 
+	ld	a, (region)	; the game wants to know 50 Hz from 60 Hz
+	ld	(REGION), a
 	ld	hl, #vectors
 next_vector:
 	ld	e, (hl)		; low byte of the address. The high one is 0
@@ -159,6 +167,9 @@ test:
 	cp	(hl)
 	ret
 
+region:
+	.db	0
+
 no_ram:
 	call	to_basic
 	ei
@@ -201,6 +212,12 @@ functions:
 	jr	z, print
 	ld	(caller), sp
 	cp	#OPEN
+	jr	z, with_fcb
+	cp	#CLOSE
+	jr	z, with_fcb
+	cp	#CREATE
+	jr	z, with_fcb
+	cp	#WRITE
 	jr	z, with_fcb
 	cp	#READ
 	jr	z, with_fcb

@@ -18,6 +18,7 @@ Standard library only.
 from itertools import groupby
 from pathlib import Path
 
+import random
 import sys
 
 
@@ -26,6 +27,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import art
 import art_msx1 as a
 import build_assets
+import music
+import sfx
 import words
 
 
@@ -37,6 +40,8 @@ WORDS_LIMIT = 22 * 1024  # what the memory budget leaves for one language
 LETTERS = len(words.ALPHABET)
 PAIRS = LETTERS**2  # the first two letters of a word
 ENDINGS = LETTERS**3  # the last three
+MUSIC_LIMIT = 2 * 1024
+NO_LINE = 0xFF
 ONE_BYTE = 0x80  # differences below this take one byte
 
 # The scenery at night. The far hills share magenta with the sky, and a strip's
@@ -143,13 +148,50 @@ def positions():
                 yield column * 8, row * 8 + line
 
 
+# The tiles of the title's two words: x, y and number of letters. See art_msx1.title.
+LETRA, SOL = (32, 8, 5), (72, 54, 3)
+LOGO_LINES, LOGO_PITCH = 40, 40
+LOGO_HEIGHTS = (40, 28, 16, 4)  # as a tile flips
+SUN_INK_TURN = 22  # the line where the letters of SOL get darker
+
+
+def title_strip(x, y):
+    """Like plain_strip. In the words' tiles, 1 is always the tile and 0 what is on
+    or beside it, even where a strip has one colour: so the game can animate them
+    with the colours alone."""
+    for left, top, letters in (LETRA, SOL):
+        i, j = x - left, y - top
+        if not (0 <= i < letters * LOGO_PITCH and 0 <= j < LOGO_LINES):
+            continue
+        behind = a.BLACK
+        if top == SOL[1] and i % LOGO_PITCH < LOGO_PITCH - 8:
+            behind = a.RED if j < SUN_INK_TURN else a.DRED
+        pixels = a.col[y][x : x + 8]
+        fill = a.col[y][left + i // LOGO_PITCH * LOGO_PITCH]
+        if set(pixels) - {fill, behind}:
+            sys.exit(f"The title has another colour in its tiles, at {x},{y}")
+        return bits([c == fill for c in pixels]), fill << 4 | behind
+    return plain_strip(x, y)[:2]
+
+
+def logo_lines():
+    """The line of a tile that each of its 40 lines shows, at each height."""
+    return [
+        (y - (LOGO_LINES - height) // 2) * LOGO_LINES // height
+        if abs(2 * y + 1 - LOGO_LINES) < height
+        else NO_LINE
+        for height in LOGO_HEIGHTS
+        for y in range(LOGO_LINES)
+    ]
+
+
 def title_files():
     a.title()
     a.resolve()
-    strips = [plain_strip(x, y) for x, y in positions()]
+    strips = [title_strip(x, y) for x, y in positions()]
     return {
-        "TITLE.PAT": bytes(pattern for pattern, _, _ in strips),
-        "TITLE.COL": bytes(colours for _, colours, _ in strips),
+        "TITLE.PAT": bytes(pattern for pattern, _ in strips),
+        "TITLE.COL": bytes(colours for _, colours in strips),
     }
 
 
@@ -160,6 +202,23 @@ def draw_game():
     a.keyboard({}, art.LANGS["EN"]["rows"])
     a.header("", "")
     a.resolve()
+
+
+GLINTS = 24
+
+
+def glints():
+    """Strips of the sea with a light dash, where nothing ever covers them, in the
+    order they shine. The dash is the ink. As offsets in the colour table."""
+    draw_game()
+    found = []
+    for n, (x, y) in enumerate(positions()):
+        if a.HORIZON < y < 152 and not a.BX - 8 <= x < a.BX + 5 * 24:
+            _, colours, front = plain_strip(x, y)
+            layers = front[colours >> 4], front[colours & 0x0F]
+            if len(front) == 2 and layers in ((STARS, a.SKY), (REFLECTION, a.SKY)):
+                found.append(n)
+    return random.Random(7).sample(found, GLINTS)  # noqa: S311
 
 
 def night_tables(strips):
@@ -336,15 +395,36 @@ def sprite(dot):
     return [bits(row[at : at + 8]) for at in (0, 8) for row in dots]
 
 
+CONFETTI_SHAPES = 4
+
+
 def sprites():
-    """In the order of the C enum: the line under the next letter, and the two
-    halves of the frame around a key of 11 lines."""
+    """In the order of the enums in video.h: the line under the next letter, the two
+    halves of the frame around a key of 11 lines, and what the scenery needs."""
     edge = lambda y: y in (0, 1, 11, 12)
-    return [
-        *sprite(lambda x, y: x >= 6 and y >= 14),
-        *sprite(lambda x, y: (x < 2 and y < 13) or (x < 6 and edge(y))),
-        *sprite(lambda x, y: (x >= 14 and y < 13) or (x >= 10 and edge(y))),
+    crater = lambda x, y, left, top, width: (
+        top <= y < top + 4 and left + (y in (top, top + 3)) <= x
+        and x < left + width - (y in (top, top + 3))
+    )  # fmt: skip
+    shapes = [
+        lambda x, y: x >= 6 and y >= 14,
+        lambda x, y: (x < 2 and y < 13) or (x < 6 and edge(y)),
+        lambda x, y: (x >= 14 and y < 13) or (x >= 10 and edge(y)),
+        lambda x, y: (x, y) in {(2, 3), (11, 1), (7, 11)},
+        lambda x, y: crater(x, y, 1, 0, 6) or crater(x, y, 6, 12, 9),
+        lambda x, y: crater(x, y, 0, 0, 8) or crater(x, y, 7, 12, 5),
     ]
+    rng = random.Random(3)  # noqa: S311
+    for _ in range(CONFETTI_SHAPES):  # a few scraps of paper in each
+        scraps = {
+            (left + i, top + j)
+            for left, top in ((0, 1), (9, 0), (4, 8), (12, 11))
+            for w, h in [rng.choice(((3, 2), (2, 3), (4, 2), (2, 2)))]
+            for i in range(w)
+            for j in range(h)
+        }
+        shapes.append(lambda x, y, scraps=scraps: (x, y) in scraps)
+    return [byte for shape in shapes for byte in sprite(shape)]
 
 
 def table_files():
@@ -364,6 +444,7 @@ def table_files():
         ("g_FlipLine", "The line of the letter shown: [height][20].", lines),
         ("g_FlipColour", "The colours of each line: [tile][height][20].", colours),
         ("g_Sprites", "The sprites, 32 bytes each: see video.h.", sprites()),
+        ("g_LogoLine", "The line of a title tile shown: [height][40].", logo_lines()),
     )
     values = {
         **build_assets.GLYPHS,
@@ -375,6 +456,15 @@ def table_files():
         "BOARD_COLUMN": a.BX // 8,
         "BOARD_Y": a.BY,
         "CREDIT_Y": a.CREDIT_Y,
+        "LETRA_COLUMN": LETRA[0] // 8,
+        "LETRA_Y": LETRA[1],
+        "SOL_COLUMN": SOL[0] // 8,
+        "SOL_Y": SOL[1],
+        "LOGO_LINES": LOGO_LINES,
+        "NO_LINE": NO_LINE,
+        "MUSIC_SIZE": len(music_files()[0]),
+        "GLINT_COUNT": GLINTS,
+        "SHAPE_COUNT": len(sprites()) // 32,
     } | {f"COLOUR_{name}": getattr(a, name) for name in COLOURS}
     enums = (
         [f"TILE_{name}" for name in SHADES],
@@ -390,10 +480,13 @@ def table_files():
             f"\n// {comment}\nextern const u8 {name}[];\n"
             for name, comment, _ in arrays
         )
+        + "\n// Strips of the sea that shine, as offsets in the colour table.\n"
+        + "extern const u16 g_Glints[];\n"
     )
     code = '#include "../../src/platform.h"\n#include "tables.h"\n\n' + "".join(
         build_assets.c_array(name, data) for name, _, data in arrays
     )
+    code += f"const u16 g_Glints[] = {{ {', '.join(map(str, glints()))} }};\n"
     return {"tables.c": BANNER + code, "tables.h": BANNER + head}
 
 
@@ -401,17 +494,50 @@ def text_files():
     texts, head = build_assets.language_texts(build_assets.text_table())
     credit, credit_head = build_assets.credits_text("msx1", a.CREDIT_LIMIT)
     source = '#include "../../src/platform.h"\n#include "text.h"\n\n'
+    lines = build_assets.text_table()["unsaved"]
+    names = []
+    for lang in build_assets.LANGS:
+        where, line = f"[unsaved] {lang}", lines[lang]
+        if len(line) > a.CREDIT_LIMIT:
+            sys.exit(f"data/text.toml, {where}: only {a.CREDIT_LIMIT} characters fit.")
+        names.append(f"s_unsaved_{lang}")
+        glyphs = build_assets.encode(line, where)
+        credit += "static " + build_assets.c_array(names[-1], glyphs, line)
+    credit += f"const u8* const g_Unsaved[LANG_COUNT] = {{ {', '.join(names)} }};\n"
+    credit_head += (
+        "\n// In their place, once, if the scores cannot be saved.\n"
+        "extern const u8* const g_Unsaved[LANG_COUNT];\n"
+    )
     return {
         "text.c": BANNER + source + texts + "\n" + credit,
         "text.h": BANNER + head + credit_head,
     }
 
 
+def music_files():
+    """The notes go on the disk, and the rest in the program. The headers are the
+    MSX2 version's."""
+    pieces = music.load(ROOT / "data/music.toml")
+    effects = sfx.load(ROOT / "data/effects.sfx.json")
+    priorities = [priority for _, priority, _ in effects]
+    notes = bytes(music.pack(pieces)[0])
+    if len(notes) > MUSIC_LIMIT:
+        sys.exit(f"The music takes {len(notes)} bytes, and MSX1 has {MUSIC_LIMIT}.")
+    code = (
+        '#include "../../src/platform.h"\n#include "../../gen/music.h"\n\n'
+        + build_assets.c_array("g_Sfx", sfx.bank(effects))
+        + build_assets.c_array("g_SfxPriority", priorities)
+        + build_assets.music_tables(pieces)
+    )
+    return notes, BANNER + code
+
+
 def build():
     disk = title_files() | game_files()
     for lang in build_assets.LANGS:
         disk[f"WORDS.{lang.upper()}"] = pack_words(ROOT / "data/words" / lang)
-    program = table_files() | text_files()
+    disk["MUSIC.DAT"], code = music_files()
+    program = table_files() | text_files() | {"songs.c": code}
     return {f"disk/{name}": data for name, data in disk.items()} | {
         name: text.encode("utf-8") for name, text in program.items()
     }

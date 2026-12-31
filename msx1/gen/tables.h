@@ -17,6 +17,15 @@
 #define BOARD_COLUMN          9
 #define BOARD_Y               19
 #define CREDIT_Y              180
+#define LETRA_COLUMN          4
+#define LETRA_Y               8
+#define SOL_COLUMN            9
+#define SOL_Y                 54
+#define LOGO_LINES            40
+#define NO_LINE               255
+#define MUSIC_SIZE            1852
+#define GLINT_COUNT           24
+#define SHAPE_COUNT           10
 #define COLOUR_BLACK          1
 #define COLOUR_GREEN          2
 #define COLOUR_LGREEN         3
@@ -50,3 +59,9 @@ extern const u8 g_FlipColour[];
 
 // The sprites, 32 bytes each: see video.h.
 extern const u8 g_Sprites[];
+
+// The line of a title tile shown: [height][40].
+extern const u8 g_LogoLine[];
+
+// Strips of the sea that shine, as offsets in the colour table.
+extern const u16 g_Glints[];

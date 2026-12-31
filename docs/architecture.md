@@ -28,7 +28,7 @@ main.c ── screens.c ─┬─ board.c ──── video.c ─┬─ bank.c 
 
 ## The MSX1 version
 
-A separate program, in `msx1/src/`. It shares `data/`, `src/rules.c` and `src/controls.c`.
+A separate program, in `msx1/src/`. It shares `data/`, `src/rules.c`, `src/controls.c` and `src/music.c`.
 
 | File | What it does | Knows about the MSX |
 |---|---|---|
@@ -38,7 +38,10 @@ A separate program, in `msx1/src/`. It shares `data/`, `src/rules.c` and `src/co
 | `boot/loader.asm` | Starts the game from Disk BASIC, then stands in for MSX-DOS | yes |
 | `disk.c` | Reads files | yes |
 | `video.c` | SCREEN 2, text and sprites | yes |
-| `sound.c` | The screen interrupt. For now, it only watches the keyboard | yes |
+| `scene.c` | Night, day, the sea, the stars and the confetti | yes |
+| `logo.c` | The title's animation | yes |
+| `sound.c` | The screen interrupt: tiles, keyboard, joysticks, music and effects | yes |
+| `scores.c` | The scores, saved in `LETRASOL.SCO` | yes |
 | `places.h` | Where the words and the day colours are in memory | yes |
 | `stick.c` | The joysticks | yes |
 | `stop.c` | Says what is wrong with the disk, and starts again | yes |
@@ -49,12 +52,12 @@ The disk has no MSX-DOS, which belongs to Microsoft. `AUTOEXEC.BAS` loads `LETRA
 | Address | What is there |
 |---|---|
 | 0000h | Jumps to the kernel, where MSX-DOS would have its own |
-| 0100h | The program and its variables, up to 19.75 KB |
-| 5000h | The words of one language, up to 22 KB |
-| A800h | The day colours of the game's picture. Files also pass through here |
-| C000h | What the result panel hides, and the night colours |
-| up to D200h | The stack |
-| D200h | The kernel. It switches to the BIOS and the disk's ROM, and back |
+| 0100h | The program and its variables, up to 20.75 KB |
+| 5400h | The words of one language, up to 22 KB |
+| AC00h | The day colours of the game's picture. Files also pass through here |
+| C400h | The night colours, then what the result panel hides, then the music |
+| up to D800h | The stack |
+| D800h | The kernel. It switches to the BIOS and the disk's ROM, and back |
 
 `places.h` has the addresses, and `tools/check_msx1.py` keeps the program within its budget.
 
@@ -64,7 +67,7 @@ Three things are unlike the MSX2 version:
 - **While the disk is read, the BIOS gets the interrupts** and the program none. `Controls_CatchUp` then counts what was typed meanwhile.
 - **The colours of the sky at a tile's edge come from `GAME.DAY`** in memory, never from video memory.
 
-The texts and tables are in `msx1/gen/text.c` and `msx1/gen/tables.c`.
+The texts, the tables and the effects are in `msx1/gen/text.c`, `tables.c` and `songs.c`, and the notes of the music on the disk, in `MUSIC.DAT`.
 
 ## A round
 

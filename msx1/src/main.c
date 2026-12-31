@@ -9,9 +9,9 @@ void main(void)
 {
 	Controls_Initialize();
 	Stick_Initialize();
-	Sound_Initialize();
-	Screens_Initialize();
 	Video_Initialize();
+	Screens_Initialize(); // loads the music
+	Sound_Initialize();
 	for (;;)
 	{
 		u8 language = Screens_Title();

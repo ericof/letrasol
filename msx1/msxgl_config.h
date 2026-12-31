@@ -93,10 +93,10 @@
 
 #define VDP_USE_VRAM16K				TRUE	// Use 16K VRAM access functions on MSX2
 #define VDP_USE_SPRITE				TRUE	// Use sprite handling functions
-#define VDP_USE_COMMAND				TRUE	// Use VDP commands wrapper functions
+#define VDP_USE_COMMAND				FALSE	// Use VDP commands wrapper functions
 #define VDP_USE_CUSTOM_CMD			FALSE	// Use custom VDP commands through data buffer
 #define VDP_AUTO_INIT				TRUE	// Call VDP_Initialize() at the first call to VDP_SetMode()
-#define VDP_USE_UNDOCUMENTED		TRUE	// Allow the use of undocumented screen mode (WIP)
+#define VDP_USE_UNDOCUMENTED		FALSE	// Allow the use of undocumented screen mode (WIP)
 #define VDP_USE_VALIDATOR			TRUE	// Handle some option specific for each VDP mode (highly recommended)
 #define VDP_USE_DEFAULT_PALETTE		FALSE	// Add data for default MSX2 palette
 #define VDP_USE_MSX1_PALETTE		FALSE	// Add data for default MSX1 palette
@@ -183,7 +183,7 @@
 #define DOS_USE_FCB					TRUE	// Add support for file managment features through FCB structure
 #define DOS_USE_HANDLE				FALSE	// Add support for file managment features through file handle
 #define DOS_USE_UTILITIES			FALSE	// Add support for file managment features through filename
-#define DOS_USE_VALIDATOR			TRUE	// Add support for last error backup and return value validation
+#define DOS_USE_VALIDATOR			FALSE	// Add support for last error backup and return value validation
 #define DOS_USE_ERROR_HANDLER		FALSE	// Add support for MSX-DOS 1 error handler callback
 #define DOS_USE_BIOSCALL			TRUE	// Add support for call to BIOS routines
 
@@ -427,9 +427,9 @@
 // - PSG_INDIRECT ................. Function set a buffer (Apply() function must be call once a frame)
 #define PSG_ACCESS					PSG_INDIRECT
 #define PSG_USE_NOTES				FALSE	// Add notes table to convert note to tone
-#define PSG_USE_EXTRA				TRUE	// Add helper functions to handle PSG settings
-#define PSG_USE_PAUSE				TRUE	// Add function to allow playback pause and resume
-#define PSG_USE_CHANNEL				TRUE	// Add functions to get channels count and volume
+#define PSG_USE_EXTRA				FALSE	// Add helper functions to handle PSG settings
+#define PSG_USE_PAUSE				FALSE	// Add function to allow playback pause and resume
+#define PSG_USE_CHANNEL				FALSE	// Add functions to get channels count and volume
 #define PSG_USE_DETECTION			FALSE	// Add functions to detect PSG devices
 
 // MSX-Music options
@@ -490,7 +490,7 @@
 // - AYFX_BUFFER_DEFAULT .......... Use PSG module's PSG registers buffer
 // - AYFX_BUFFER_PSG2 ............. Use PSG module's 2nd PSG registers buffer (only if PSG_CHIP == PSG_BOTH)
 // - AYFX_BUFFER_PT3 .............. Use PT3 module's PSG registers buffer
-#define AYFX_BUFFER					AYFX_BUFFER_PT3
+#define AYFX_BUFFER					AYFX_BUFFER_DEFAULT
 
 // TriloTracker options
 #define TRILO_USE_SFXPLAY			TRUE	// Add SFX playback through Trilo SCC player (ayFX + SCC format)

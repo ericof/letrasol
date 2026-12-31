@@ -10,3 +10,6 @@ extern const u8* const g_Text[LANG_COUNT][TEXT_COUNT];
 // The lines at the bottom of the title: another one each time.
 #define CREDIT_COUNT          3
 extern const u8* const g_Credits[CREDIT_COUNT];
+
+// In their place, once, if the scores cannot be saved.
+extern const u8* const g_Unsaved[LANG_COUNT];

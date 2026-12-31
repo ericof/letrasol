@@ -21,6 +21,27 @@
 // Where a strip is in either table, and in GAME.DAY.
 #define STRIP(column, y) ((u16)((u16)((u8)(y) >> 3) << 8 | (u8)((column) << 3) | ((y) & 7)))
 
+// A tile, ready for the screen: two columns of patterns, then three of colours. The
+// pattern of the third column never changes.
+#define TILE_BYTES (5 * TILE_LINES)
+
+// Sends a tile to the screen now.
+void Video_SendTile(const u8* tile, u8 column, u8 y);
+
+// Up to 3 tiles go out together, in the screen's next interrupt. The picture is not
+// being drawn then, so no tile is ever seen half done.
+void Video_QueueTile(const u8* tile, u8 column, u8 y);
+void Video_SendQueue(void); // waits until they are out
+
+// The screen interrupt calls this before anything else.
+void Video_Interrupt(void);
+
+// One byte of video memory, and `count` bytes in a row. MSXgl's vdp.h does the same,
+// but brings 1 KB that the game does not use.
+void Video_Poke(u8 value, u16 at);
+u8 Video_Peek(u16 at);
+void Video_Write(const u8* from, u16 at, u16 count);
+
 // Leaves the screen off.
 void Video_Initialize(void);
 
@@ -46,7 +67,20 @@ void Video_BigText(u8 x, u8 y, const u8* glyphs, const u8* inks);
 u8 Video_TextLength(const u8* glyphs);
 
 // The sprites, from the front to the back.
+// The night's sprites come after these, and the confetti takes the place of all.
 enum { SPRITE_CURSOR, SPRITE_KEY_LEFT, SPRITE_KEY_RIGHT, SPRITE_COUNT };
+
+// The shapes in g_Sprites. The first ones are for the sprites above.
+enum { SHAPE_STARS = SPRITE_COUNT, SHAPE_CRATERS_LEFT, SHAPE_CRATERS_RIGHT, SHAPE_CONFETTI };
+
+// Sprite `index` with its shape from the enum above. It appears on the line after y.
+void Video_ShowSprite(u8 index, u8 x, u8 y, u8 shape, u8 colour);
+void Video_ColourSprite(u8 index, u8 colour);
+void Video_HideSprite(u8 index);
+
+// Hides every sprite.
+void Video_HideSprites(void);
+
 
 // Shows the cursor sprite in a cell of 24x20, or hides it.
 void Video_ShowCursor(u8 column, u8 y);

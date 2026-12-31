@@ -69,14 +69,15 @@ Tiles are 20 lines high, one every 22 lines, starting at line 19. Each line may 
 
 | Part | Limit |
 |---|---|
-| Program and constant tables, with music and effects | 18 KB |
+| Program, constant tables and effects | 19.25 KB |
+| Music | 2 KB |
 | Words, one language | 22 KB |
 | Day colours, for the sky and nightfall | 6 KB |
 | Night tables | 0.5 KB |
 | What the result panel hides | 1 KB |
-| Variables | 1.75 KB |
-| Stack | 2.5 KB |
-| **Total** | **52 KB** |
+| Variables | 1.5 KB |
+| Stack | 1.4 KB, of which 0.2 are used |
+| **Total** | **54 KB**, from 0100h to D800h |
 
 The build must fail when a part passes its limit.
 
@@ -230,7 +231,13 @@ On the turbo R, a disk pulled out in the middle of a read stops the game for goo
 - Play a round in each language. Change language five times in one session.
 - Play a whole round with only the joystick, including Ñ.
 
-## Phase 6: make it beautiful
+## Phase 6: make it beautiful: done
+
+- Nightfall and daybreak take 96 frames each, with the board full and the music playing.
+- The confetti falls in 4 lanes, and the sprites of a lane never share a line. So there are never more than 4 on a line, and nothing has to change order or flicker.
+- The tiles of a flip are prepared first, and go out in the interrupt: 3 tiles in 5.2 ms on the Expert. The screen gets to the first row after 5.7 ms.
+- The big tiles of the title start right after the interrupt too, but take longer than that. The right side of one can be a frame late.
+- Do not raise the compiler's `CompileComplexity`: with it, SDCC 4.6 made wrong code for a loop of `video.c`.
 
 **Do**
 
@@ -247,7 +254,12 @@ On the turbo R, a disk pulled out in the middle of a read stops the game for goo
 - Record a win and a loss at 60 and 50 Hz. No flicker, no half tiles.
 - The tile colours are still right after nightfall and daybreak.
 
-## Phase 7: sound and saved scores
+## Phase 7: sound and saved scores: done
+
+- The music and the effects are the MSX2 version's: `src/music.c`, `data/music.toml` and `data/effects.sfx.json`. F1 turns the music off and on. It moves one step in every frame, also while tiles flip and night falls, and stops while the disk is read.
+- The scores are saved behind the title, which takes 0.9 seconds. The disk comes with an empty `LETRASOL.SCO`, because making a new file takes 2.4.
+- A full or write-protected disk is told once, at the bottom of the title, with the text of `[unsaved]` in `data/text.toml`.
+- The wins by number of guesses are in the file, and nothing shows them yet.
 
 **Do**
 

@@ -260,6 +260,15 @@ def test_night_is_exact():
     assert changed > 3000
 
 
+def test_night_leaves_the_text_at_the_top():
+    """scene.c skips these lines, so their sky must be the same day and night."""
+    files = build_msx1.game_files()
+    for n, (_, y) in enumerate(build_msx1.positions()):
+        if y < 16:
+            day = files["GAME.DAY"][n]
+            assert files["NIGHT.TAB"][day] == day
+
+
 def test_night_clash_is_an_error(monkeypatch):
     """Black hills would share a day colour with a sky that turns blue."""
     monkeypatch.setattr(build_msx1, "FAR_HILLS_NIGHT", BLACK)
@@ -379,7 +388,7 @@ def hex_file(parts):
     return "\n".join([*lines, ":00000001ff"])
 
 
-LOADER = hex_file({0x8800: b"\x18\x02\0\0\xf3", 0xD200: b"KERNEL"})
+LOADER = hex_file({0x8800: b"\x18\x02\0\0\xf3", 0xD800: b"KERNEL"})
 
 
 def read_disk(image):
@@ -430,16 +439,16 @@ def test_program_for_bload():
     memory = data[7:]
     assert end == start + len(memory) - 1
     assert memory[:5] == b"\x18\x02\x04\0\xf3"  # with the size of the game
-    assert memory[0x100:0x106] == b"KERNEL"
+    assert memory[0x180:0x186] == b"KERNEL"
     assert memory[0x300:] == b"GAME"
 
 
 @pytest.mark.parametrize(
     ("loader", "game", "problem"),
     [
-        (hex_file({0x8900: b"x"}), b"", "8900h"),
-        (hex_file({0xD400: b"x"}), b"", "D400h"),
-        (LOADER, bytes(0xD200 - 0x8B00 + 1), "too many"),
+        (hex_file({0x8980: b"x"}), b"", "8980h"),
+        (hex_file({0xDA00: b"x"}), b"", "DA00h"),
+        (LOADER, bytes(0xD800 - 0x8B00 + 1), "too many"),
         (LOADER.replace("f3", "f4"), b"", "checksum"),
     ],
 )

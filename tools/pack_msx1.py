@@ -22,10 +22,14 @@ AUTOEXEC = ROOT / "msx1/boot/autoexec.bas"
 
 # As in msx1/boot/loader.asm.
 IMAGE = 0x8800
-KERNEL_AT = 0x8900
+KERNEL_AT = 0x8980
 GAME_AT = 0x8B00
-KERNEL = 0xD200
+KERNEL = 0xD800
 SIZE_AT = 2  # where the loader wants the size of the game
+
+# An empty file of scores: the game starts from 0, and writing over a file is much
+# faster than making one. The size of File in msx1/src/scores.c.
+SCORES = {"LETRASOL.SCO": bytes(59)}
 
 SECTOR = 512
 SECTORS = 1440
@@ -88,7 +92,7 @@ def contents(loader, game):
     }
     for path in sorted(FILES.iterdir()):
         files[path.name] = path.read_bytes()
-    return files
+    return files | SCORES
 
 
 def boot_sector():

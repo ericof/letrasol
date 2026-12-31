@@ -44,3 +44,7 @@ static const u8 s_credit_0[] = { 12, 0, 3, 4, 254, 23, 8, 20, 7, 254, 12, 19, 24
 static const u8 s_credit_1[] = { 12, 0, 3, 4, 254, 1, 25, 254, 4, 18, 8, 2, 15, 254, 0, 13, 3, 18, 4, 8, 255 };  // MADE BY ERICO ANDREI
 static const u8 s_credit_2[] = { 12, 0, 3, 4, 254, 23, 8, 20, 7, 254, 12, 19, 24, 6, 11, 255 };  // MADE WITH MSXGL
 const u8* const g_Credits[CREDIT_COUNT] = { s_credit_0, s_credit_1, s_credit_2 };
+static const u8 s_unsaved_en[] = { 20, 7, 4, 254, 19, 2, 15, 18, 4, 19, 254, 0, 18, 4, 254, 13, 15, 20, 254, 19, 0, 22, 4, 3, 255 };  // THE SCORES ARE NOT SAVED
+static const u8 s_unsaved_pt[] = { 16, 11, 0, 2, 0, 18, 254, 13, 52, 15, 254, 6, 18, 0, 22, 0, 3, 15, 255 };  // PLACAR NÃO GRAVADO
+static const u8 s_unsaved_es[] = { 12, 0, 18, 2, 0, 3, 15, 18, 254, 19, 8, 13, 254, 6, 21, 0, 18, 3, 0, 18, 255 };  // MARCADOR SIN GUARDAR
+const u8* const g_Unsaved[LANG_COUNT] = { s_unsaved_en, s_unsaved_pt, s_unsaved_es };

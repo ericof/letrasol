@@ -1,10 +1,16 @@
-// The screen interrupt. For now it only watches the keys; the sound comes with
-// phase 7 of docs/msx1-plan.md.
+// The screen interrupt: tiles, keyboard, joysticks, music and effects. The music is
+// src/music.c, on channels A and B, and MSXgl's ayFX plays the effects on C.
 #pragma once
 #include "../../src/platform.h"
+#include "../../gen/sfx.h"
 
-// Call it after Controls_Initialize.
+// Call once, after the music is at PLACE_MUSIC. It takes the interrupt.
 void Sound_Initialize(void);
 
-// Gives the interrupt back to MSX-DOS. Call it before leaving the program.
-void Sound_Finalize(void);
+// Starts an effect (SFX_...). It gives way only to one that matters as much or more.
+void Sound_Play(u8 effect);
+
+// The disk stops the interrupt, and would leave a note hanging: mute before using
+// it. The music goes on from where it was.
+void Sound_Mute(void);
+void Sound_Unmute(void);

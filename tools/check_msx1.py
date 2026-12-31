@@ -16,8 +16,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 START = 0x0100
-PROGRAM_LIMIT = 18 * 1024
-VARIABLES_LIMIT = 0x5000 - START - PROGRAM_LIMIT  # the stack has its own place
+PROGRAM_LIMIT = 0xD800 - 0x8B00  # what the loader can take: see msx1/boot/loader.asm
+VARIABLES_LIMIT = 0x5400 - START - PROGRAM_LIMIT  # the stack has its own place
 DISK_LIMIT = 340 * 1024
 
 
@@ -51,7 +51,7 @@ def check(map_text, disk):
     if total > DISK_LIMIT:
         problems.append(f"The files take {total} bytes, and the limit is {DISK_LIMIT}.")
     summary = (
-        f"Program: {program / 1024:.1f} of {PROGRAM_LIMIT // 1024} KB. "
+        f"Program: {program / 1024:.1f} of {PROGRAM_LIMIT / 1024:.4g} KB. "
         f"Variables: {variables} of {VARIABLES_LIMIT} bytes. "
         f"Disk: {total / 1024:.0f} of {DISK_LIMIT // 1024} KB, {disk}"
     )

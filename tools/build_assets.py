@@ -489,20 +489,27 @@ def music_header(pieces):
     )
 
 
-def music_data(pieces):
-    data, starts, tones = music.pack(pieces)
+def music_tables(pieces):
+    """What the player needs besides the notes: the tones, and the pieces."""
+    _, starts, tones = music.pack(pieces)
     rows = "".join(
         f"\t{{ {melody}, {bass}, {speed} }},  // {name}\n"
         for (name, speed, _), (melody, bass) in zip(pieces, starts, strict=True)
     )
     return (
-        "\n// The music (see music.h). The interrupt plays it,"
-        + " so it stays out of the segments.\n"
-        + c_array("g_Music", data)
-        + f"const u16 g_MusicTone[] = {{ {', '.join(map(str, tones))} }};\n"
+        f"const u16 g_MusicTone[] = {{ {', '.join(map(str, tones))} }};\n"
         + "const MusicPiece g_MusicPieces[] =\n{\n"
         + rows
         + "};\n"
+    )
+
+
+def music_data(pieces):
+    return (
+        "\n// The music (see music.h). The interrupt plays it,"
+        + " so it stays out of the segments.\n"
+        + c_array("g_Music", music.pack(pieces)[0])
+        + music_tables(pieces)
     )
 
 

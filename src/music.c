@@ -81,7 +81,12 @@ void Music_Initialize(void)
 {
 	s_Piece = 0;
 	s_On = TRUE;
-	s_Rate = (VDP_GetFrequency() == VDP_FREQ_50HZ) ? FIFTHS + 1 : FIFTHS;
+#if (TARGET_TYPE == TYPE_DOS)
+	bool pal = Peek(0x002B) & 0x80; // the MSX1 version keeps the BIOS's own note there
+#else
+	bool pal = (VDP_GetFrequency() == VDP_FREQ_50HZ);
+#endif
+	s_Rate = pal ? FIFTHS + 1 : FIFTHS;
 	s_Clock = 0;
 	StartPiece();
 }

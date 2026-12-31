@@ -13,7 +13,7 @@ static void Bios(u16 routine)
 
 void Stop_File(const c8* name, u8 problem)
 {
-	Sound_Finalize();
+	Sound_Mute();
 	Bios(R_INITXT);
 	DOS_StringOutput(problem == DISK_MISSING ? "This disk has no file $" : "Cannot read the file $");
 	for (u8 i = 0; i < 11; ++i)

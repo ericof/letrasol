@@ -51,6 +51,13 @@ msx1 = [
     "MADE WITH MSXGL",
 ]
 
+# In the MSX1 version, at the bottom of the title when the disk is full or
+# write-protected.
+[unsaved]
+en = "THE SCORES ARE NOT SAVED"
+pt = "PLACAR NÃO GRAVADO"
+es = "MARCADOR SIN GUARDAR"
+
 # In English only: the title's music button and the About page (F2).
 # On the page, "# " starts a heading, and "[green] ", "[yellow] " or "[grey] "
 # puts a square of that colour before the line. "{version}" becomes the
