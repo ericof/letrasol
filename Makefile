@@ -58,7 +58,7 @@ msxgl:
 
 .PHONY: clean
 clean: ## Remove everything the build makes, except gen/
-	rm -rf out emul letrasol_rawdef.h docs/_build docs/_generated
+	rm -rf out emul letrasol_rawdef.h docs/_build docs/_generated msx1/out msx1/emul
 
 .PHONY: clean-venv
 clean-venv: ## Remove the Python virtual environment and caches
@@ -68,8 +68,9 @@ clean-venv: ## Remove the Python virtual environment and caches
 # Game
 ############################################
 .PHONY: assets
-assets: $(VENV_FOLDER) ## Rebuild gen/ from the artwork, texts and word lists
+assets: $(VENV_FOLDER) ## Rebuild gen/ and msx1/gen/ from the artwork, texts and word lists
 	@$(PYTHON) tools/build_assets.py
+	@$(PYTHON) tools/build_msx1.py
 
 .PHONY: build
 build: msxgl assets ## Build the ROM
@@ -84,6 +85,18 @@ rebuild: clean build ## Build the ROM from scratch
 run: build ## Build, then play in openMSX (MACHINE=... for another MSX2)
 	"$(OPENMSX)" -machine $(MACHINE) -carta $(ROM) -romtype ascii8
 
+# The MSX1 version has a Makefile of its own. MACHINE is passed on only when it
+# is given on the command line: the default above is an MSX2.
+MSX1_MACHINE := $(if $(filter command line,$(origin MACHINE)),MACHINE=$(MACHINE))
+
+.PHONY: msx1-build
+msx1-build: msxgl assets ## Build the MSX1 version's disk, as a folder
+	@$(MAKE) --no-print-directory -C msx1 build MSXGL="$(abspath $(MSXGL))" NODE="$(NODE)"
+
+.PHONY: msx1-run
+msx1-run: msxgl assets ## Build the MSX1 version, then play in openMSX (MACHINE=... for another MSX1)
+	@$(MAKE) --no-print-directory -C msx1 run MSXGL="$(abspath $(MSXGL))" NODE="$(NODE)" $(MSX1_MACHINE)
+
 .PHONY: version
 version: ## Print the game's version
 	@echo $(VERSION)
@@ -95,10 +108,15 @@ release: ## Cut a release: version, gen/, changelog, commit and tag (ARGS=--dry-
 .PHONY: design
 design: $(VENV_FOLDER) ## Redraw the mock-ups in docs/design
 	@$(PYTHON) tools/art.py
+	@$(PYTHON) tools/art_msx1.py
 
 .PHONY: screenshots
 screenshots: build ## Play the ROM in openMSX and retake the pictures in docs/_static/screens
 	@$(PYTHON) tools/screenshots.py "$(OPENMSX)" out/letrasol.map $(ROM)
+
+.PHONY: msx1-screenshots
+msx1-screenshots: msx1-build ## The same for the MSX1 version (needs the BIOS files of a Gradiente Expert DD Plus)
+	@$(PYTHON) tools/screenshots.py "$(OPENMSX)" msx1/out/letrasol.map msx1/emul/letrasol.dsk
 
 ############################################
 # Documentation
@@ -137,5 +155,6 @@ test: $(VENV_FOLDER) ## Test the rules, the word lists and the tools on this com
 	@$(PYTHON) -m pytest -q
 
 .PHONY: check
-check: test ## Test, and confirm that gen/ is up to date
+check: test ## Test, and confirm that gen/ and msx1/gen/ are up to date
 	@$(PYTHON) tools/build_assets.py --check
+	@$(PYTHON) tools/build_msx1.py --check

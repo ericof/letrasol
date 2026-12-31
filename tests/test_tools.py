@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import art
+import art_msx1
 import build_assets
 import json
 import music
@@ -47,6 +48,27 @@ def test_palette_fits_the_vdp(night):
 
 def test_night_leaves_the_interface_alone():
     assert art.palette(True)[:6] == art.palette(False)[:6]
+
+
+@pytest.mark.parametrize(
+    ("version", "limit"),
+    [("msx2", art.CREDIT_LIMIT), ("msx1", art_msx1.CREDIT_LIMIT)],
+)
+def test_title_credits_come_from_the_texts(version, limit):
+    lines = art.credits_of(version, limit)
+    texts = (ROOT / "data/text.toml").read_text("utf-8")
+    assert lines and all(f'"{line}"' in texts for line in lines)
+    code, head = build_assets.credits_text(version, limit)
+    assert f"#define CREDIT_COUNT          {len(lines)}\n" in head
+    assert all(f"// {line}\n" in code for line in lines)
+    with pytest.raises(SystemExit, match="fit"):
+        art.credits_of(version, max(map(len, lines)) - 1)
+
+
+def test_title_credits_need_glyphs(monkeypatch):
+    monkeypatch.delitem(art.FONT, "M")
+    with pytest.raises(SystemExit, match=r"line 1: no glyph for \['M'\]"):
+        art.credits_of("msx2", art.CREDIT_LIMIT)
 
 
 def test_logo_fits_its_page():
@@ -125,8 +147,8 @@ def test_pages_releases(tmp_path):
     for folder in ("main", "20261228.1", "20261228.10", "20270101.2", "notes"):
         (tmp_path / folder).mkdir()
         (tmp_path / folder / pages.ROM).write_bytes(folder.encode())
+    (tmp_path / "20270101.2" / pages.DISK).write_bytes(b"disk")
     table = pages.releases(tmp_path, "https://example.org/letrasol/")
-    assert (tmp_path / "latest" / pages.ROM).read_bytes() == b"20270101.2"
     rows = table.splitlines()[2:]
     assert [row.split(" | ")[0] for row in rows] == [
         "| **20270101.2** (latest)",
@@ -137,11 +159,36 @@ def test_pages_releases(tmp_path):
     rom = "https://example.org/letrasol/20261228.1/letrasol.rom"
     assert f"ROM={rom}&CARTRIDGE1_FORMAT=ASCII8" in rows[2]
     assert "/releases/tag/20261228.1)" in rows[2]
+    disk = "https://example.org/letrasol/20270101.2/letrasol.dsk"
+    assert f"MACHINE=MSX1A&DISK={disk})" in rows[0]
+    assert "letrasol.dsk" not in rows[1] + rows[2]
+
+
+@pytest.mark.parametrize(
+    "with_disk,latest",
+    [
+        (("main", "20261228.1", "20270101.1"), b"20270101.1"),
+        # The newest release that has it, and before that, the development build.
+        (("main", "20261228.1"), b"20261228.1"),
+        (("main",), b"main"),
+    ],
+)
+def test_pages_latest(tmp_path, with_disk, latest):
+    for folder in ("main", "20261228.1", "20270101.1"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / pages.ROM).write_bytes(folder.encode())
+        if folder in with_disk:
+            (tmp_path / folder / pages.DISK).write_bytes(folder.encode())
+    pages.copy_latest(tmp_path)
+    assert (tmp_path / "latest" / pages.ROM).read_bytes() == b"20270101.1"
+    assert (tmp_path / "latest" / pages.DISK).read_bytes() == latest
 
 
 def test_pages_releases_before_the_first_release(tmp_path):
     (tmp_path / "main").mkdir()
+    (tmp_path / "main" / pages.ROM).write_bytes(b"main")
     assert pages.releases(tmp_path, "https://example.org/") == "No release yet.\n"
+    pages.copy_latest(tmp_path)
     assert not (tmp_path / "latest").exists()
 
 

@@ -50,8 +50,8 @@ make docs        # build it in docs/_build/html; warnings are errors
 make docs-live   # rebuild on each change, at http://127.0.0.1:8050
 ```
 
-The screenshots and animations come from the game itself. After a change that shows on the screen, run `make screenshots`: it builds the ROM, plays a few rounds in openMSX, and writes the pictures in `docs/_static/screens/`.
+The screenshots and animations come from the game itself. After a change that shows on the screen, run `make screenshots`: it builds the ROM, plays a few rounds in openMSX, and writes the pictures in `docs/_static/screens/`. `make msx1-screenshots` does the same for the MSX1 version, with the BIOS files of a Gradiente Expert DD Plus.
 
 ## Releases
 
-Versions are dates, such as `20261228.1`. The maintainer runs `make release`: it writes the version and the changelog, then commits and tags. Pushing the tag publishes the ROM on GitHub and updates this site, where each release can be played in WebMSX. The development build follows every change on `main`.
+Versions are dates, such as `20261228.1`. The maintainer runs `make release`: it writes the version and the changelog, then commits and tags. Pushing the tag publishes the ROM and the MSX1 version's disk on GitHub and updates this site, where each release can be played in WebMSX. The development build follows every change on `main`.

@@ -2,9 +2,10 @@
 
     python tools/pages.py SITE BASE_URL COMMIT
 
-SITE holds main/letrasol.rom, built from COMMIT, and one <version>/letrasol.rom
-per release. This copies the newest release to latest/, then writes
-docs/_generated/releases.md, the table of releases, and
+SITE holds main/, built from COMMIT, and one folder per release, named after its
+version. Each has letrasol.rom, the MSX2 version, and letrasol.dsk, the MSX1
+version, which the first releases do not have. This copies the newest of each to
+latest/, then writes docs/_generated/releases.md, the table of releases, and
 docs/_generated/development.md, the commit of the development build. BASE_URL
 is where SITE is published. The documentation is built after this, into SITE.
 
@@ -22,8 +23,12 @@ ROOT = Path(__file__).resolve().parent.parent
 GENERATED = ROOT / "docs/_generated"
 REPOSITORY = "https://github.com/ericof/letrasol"
 ROM = "letrasol.rom"
+DISK = "letrasol.dsk"
 VERSION = re.compile(r"(\d{8})\.(\d+)")
-WEBMSX = "https://webmsx.org/?MACHINE=MSX2&ROM={rom}&CARTRIDGE1_FORMAT=ASCII8"
+WEBMSX = {
+    ROM: "https://webmsx.org/?MACHINE=MSX2&ROM={url}&CARTRIDGE1_FORMAT=ASCII8",
+    DISK: "https://webmsx.org/?MACHINE=MSX1A&DISK={url}",
+}
 
 
 def versions(site):
@@ -32,23 +37,43 @@ def versions(site):
     return sorted(found, key=lambda v: tuple(map(int, v.split("."))), reverse=True)
 
 
-def links(folder, base):
-    rom = f"{base}{folder}/{ROM}"
-    return f"[Play in WebMSX]({WEBMSX.format(rom=rom)})", f"[Download]({rom})"
+def links(site, folder, base, name):
+    """The links to play and download a file, or a note without it."""
+    if not (site / folder / name).exists():
+        return "Not in this one"
+    url = f"{base}{folder}/{name}"
+    return f"[Play]({WEBMSX[name].format(url=url)}) or [download]({url})"
+
+
+def copy_latest(site):
+    """Copy the newest file of each version of the game to latest/.
+
+    Until a release has the disk, the one of the development build takes its
+    place: the documentation links to it, and must find something there.
+    """
+    for name, folders in (
+        (ROM, versions(site)),
+        (DISK, [*versions(site), "main"]),
+    ):
+        source = next(
+            (site / f / name for f in folders if (site / f / name).exists()), None
+        )
+        if source:
+            (site / "latest").mkdir(exist_ok=True)
+            shutil.copy(source, site / "latest" / name)
 
 
 def releases(site, base):
-    """Copy the newest release to latest/, and return the table of releases."""
+    """The table of releases."""
     found = versions(site)
     if not found:
         return "No release yet.\n"
-    shutil.copytree(site / found[0], site / "latest", dirs_exist_ok=True)
-    rows = ["| Version | | | |", "|---|---|---|---|"]
+    rows = ["| Version | MSX2 | MSX1 | |", "|---|---|---|---|"]
     for n, version in enumerate(found):
         name = f"**{version}** (latest)" if n == 0 else version
-        play, download = links(version, base)
+        rom, disk = (links(site, version, base, file) for file in (ROM, DISK))
         notes = f"[What changed]({REPOSITORY}/releases/tag/{version})"
-        rows.append(f"| {name} | {play} | {download} | {notes} |")
+        rows.append(f"| {name} | {rom} | {disk} | {notes} |")
     return "\n".join(rows) + "\n"
 
 
@@ -60,6 +85,7 @@ def development(commit):
 def main():
     site, base, commit = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
     base = base.rstrip("/") + "/"
+    copy_latest(site)
     GENERATED.mkdir(exist_ok=True)
     (GENERATED / "releases.md").write_text(releases(site, base), encoding="utf-8")
     (GENERATED / "development.md").write_text(development(commit), encoding="utf-8")

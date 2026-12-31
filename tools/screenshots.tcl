@@ -2,12 +2,17 @@
 # Run by tools/screenshots.py, which passes:
 #   LETRASOL_SHOTS      the folder for the raw screenshots
 #   LETRASOL_ANSWER_BP  the address of Lexicon_GetAnswer, from out/letrasol.map
+#   LETRASOL_VERSION    msx1 or msx2
+#   LETRASOL_ANSWER_CODE  for msx1, the first bytes there, in hexadecimal
 #
 # Times are emulated seconds from power-on. The emulator runs flat out between
 # pictures and at normal speed while it takes them, so they are not stale.
 set throttle off
 set ::out $::env(LETRASOL_SHOTS)
 set ::recording 0
+set ::msx1 [expr {$::env(LETRASOL_VERSION) eq "msx1"}]
+# Seconds a key is held. The BIOS of an MSX1 looks at the keys every 3 frames.
+set ::hold [expr {$::msx1 ? 0.08 : 0.06}]
 
 # Key matrix positions: row and bit (MSXgl's bios_var.h, M_NEWKEY).
 array set ::K {
@@ -24,7 +29,7 @@ array set ::K {
 proc press {at key} {
 	lassign $::K($key) row bit
 	after time $at "keymatrixdown $row $bit"
-	after time [expr {$at + 0.06}] "keymatrixup $row $bit"
+	after time [expr {$at + $::hold}] "keymatrixup $row $bit"
 }
 proc guess {at word} {
 	foreach key [concat [split $word {}] RET] {
@@ -54,7 +59,12 @@ proc frames {from to fps name} {
 # Lexicon_GetAnswer(lexicon, index, letters): letters is on the stack.
 # Letters are numbered A=0 ... N=13, Ñ=14, O=15 ... Z=26.
 set ::letters 0
-debug set_bp $::env(LETRASOL_ANSWER_BP) {} {
+proc in_game {} {
+	if {!$::msx1} { return 1 }
+	binary scan [debug read_block memory $::env(LETRASOL_ANSWER_BP) 6] H* code
+	return [expr {$code eq $::env(LETRASOL_ANSWER_CODE)}]
+}
+debug set_bp $::env(LETRASOL_ANSWER_BP) {[in_game]} {
 	set ::letters [peek16 [expr {[reg sp] + 2}]]
 }
 proc answer {} {
@@ -65,6 +75,29 @@ proc answer {} {
 		append word [format %c [expr {65 + $c}]]
 	}
 	return $word
+}
+
+# The MSX1 version: the title, a round in English won on the fourth guess, and
+# one in Portuguese, lost. It loads from the disk, so there is more to wait for.
+if {$::msx1} {
+	shot 20.9 msx1-title
+	press 23 1
+	guess 29 CRANE
+	guess 32 SLOTH
+	guess 35 PIVOT
+	shot 38 msx1-game
+	after time 38.5 { guess 0.1 [answer] }
+	shot 44 msx1-win
+	press 46 ESC
+	press 51 2
+	set at 57
+	foreach word {TERRA CAMPO NUVEM PEDRA MUNDO VERDE} {
+		guess $at $word
+		set at [expr {$at + 2.5}]
+	}
+	shot 77 msx1-lose
+	after time 78 { exit }
+	return
 }
 
 # The title: its logo animation, then the About page.

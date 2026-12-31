@@ -123,5 +123,7 @@ preview = true
 "tests/*" = ["S101", "S603"]
 # Scenery drawn from fixed seeds, and one check of its own result.
 "tools/art.py" = ["S101", "S311"]
+# The same for MSX1, with its whole landscape in one function.
+"tools/art_msx1.py" = ["C901", "S101", "S311"]
 # Runs openMSX, named on the command line by `make screenshots`.
 "tools/screenshots.py" = ["S603"]

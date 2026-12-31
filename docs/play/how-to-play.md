@@ -6,7 +6,7 @@ myst:
 
 # How to play
 
-Find the hidden five-letter word in six guesses.
+Find the hidden five-letter word in six guesses. The pictures here are of the MSX2 version. The MSX1 version plays the same, and [the two versions](#the-two-versions) says where they differ.
 
 ```{image} ../_static/screens/round.gif
 :alt: A round in English: CRANE, SLOTH and PIVOT, then PLATE wins.
@@ -62,7 +62,7 @@ The keyboard under the board keeps the best colour each letter has had, so you c
 
 ## Win or lose
 
-Find the word and the sun shines: the game shows your wins and your current streak, kept while the computer stays on. Run out of guesses and night falls, and the game tells you the word.
+Find the word and the sun shines: the game shows your wins and your current streak. Run out of guesses and night falls, and the game tells you the word.
 
 Press **Enter** for a new word, or **Esc** to go back to the title.
 
@@ -96,7 +96,8 @@ Press **Enter** for a new word, or **Esc** to go back to the title.
 | **Backspace** | Delete a letter |
 | **Esc** | Back to the title |
 | **F1** | Music on or off |
-| **F2** | How to play and the credits, from the title |
+| **F2** | How to play and the credits, from the title (MSX2) |
+| **Arrows**, then **Space** | Choose a key on the on-screen keyboard (MSX1) |
 
 ## Music
 
@@ -107,6 +108,36 @@ A medley of themes from Antonio Vivaldi's *The Four Seasons* plays during the ga
 :class: pixel
 :width: 480px
 ```
+
+## The two versions
+
+| | MSX2 | MSX1 |
+|---|---|---|
+| Wins and streak | Kept while the computer stays on | Saved on the disk, for each language |
+| Joystick | Not used | Plays the whole game, in either port |
+| About page, with **F2** | Yes | No |
+| **F1**, music | Has a button on the title | Works, without a button |
+
+On the MSX1, the joystick moves on the title and over the on-screen keyboard, the first button presses a key, and the second deletes a letter. Its screens look like this:
+
+::::{grid} 1 1 2 2
+:gutter: 3
+
+:::{grid-item}
+```{image} ../_static/screens/msx1-win.png
+:alt: A won round on the MSX1, with confetti.
+:class: pixel
+```
+:::
+
+:::{grid-item}
+```{image} ../_static/screens/msx1-lose.png
+:alt: A lost round in Portuguese on the MSX1, at night.
+:class: pixel
+```
+:::
+
+::::
 
 ## The words
 

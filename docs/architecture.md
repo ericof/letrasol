@@ -26,6 +26,49 @@ main.c ── screens.c ─┬─ board.c ──── video.c ─┬─ bank.c 
 
 `rules.c` and `lexicon.c` are plain C. `make test` compiles them for your computer and checks them there, which takes a second and needs no emulator.
 
+## The MSX1 version
+
+A separate program, in `msx1/src/`. It shares `data/`, `src/rules.c`, `src/controls.c` and `src/music.c`.
+
+| File | What it does | Knows about the MSX |
+|---|---|---|
+| `main.c` | Starts everything | yes |
+| `screens.c` | The title and the rounds | yes |
+| `board.c` | Tiles, on-screen keyboard, messages and result panel | yes |
+| `boot/loader.asm` | Starts the game from Disk BASIC, then stands in for MSX-DOS | yes |
+| `disk.c` | Reads files | yes |
+| `video.c` | SCREEN 2, text and sprites | yes |
+| `scene.c` | Night, day, the sea, the stars and the confetti | yes |
+| `logo.c` | The title's animation | yes |
+| `sound.c` | The screen interrupt: tiles, keyboard, joysticks, music and effects | yes |
+| `scores.c` | The scores, saved in `LETRASOL.SCO` | yes |
+| `places.h` | Where the words and the day colours are in memory | yes |
+| `stick.c` | The joysticks | yes |
+| `stop.c` | Says what is wrong with the disk, and starts again | yes |
+| `lexicon.c` | Finds words in the packed list | **no** |
+
+The disk has no MSX-DOS, which belongs to Microsoft. `AUTOEXEC.BAS` loads `LETRASOL.BIN`: the loader, a small kernel, and the game, which MSXgl builds as an MSX-DOS program. `tools/pack_msx1.py` puts them together and makes the disk.
+
+| Address | What is there |
+|---|---|
+| 0000h | Jumps to the kernel, where MSX-DOS would have its own |
+| 0100h | The program and its variables, up to 20.75 KB |
+| 5400h | The words of one language, up to 22 KB |
+| AC00h | The day colours of the game's picture. Files also pass through here |
+| C400h | The night colours, then what the result panel hides, then the music |
+| up to D800h | The stack |
+| D800h | The kernel. It switches to the BIOS and the disk's ROM, and back |
+
+`places.h` has the addresses, and `tools/check_msx1.py` keeps the program within its budget.
+
+Three things are unlike the MSX2 version:
+
+- **The interrupt goes through the jump at 0038h.** The hooks of the BIOS run with the BIOS in place of the program.
+- **While the disk is read, the BIOS gets the interrupts** and the program none. `Controls_CatchUp` then counts what was typed meanwhile.
+- **The colours of the sky at a tile's edge come from `GAME.DAY`** in memory, never from video memory.
+
+The texts, the tables and the effects are in `msx1/gen/text.c`, `tables.c` and `songs.c`, and the notes of the music on the disk, in `MUSIC.DAT`.
+
 ## A round
 
 1. `PlayRound` picks an answer from the language's list.

@@ -32,6 +32,29 @@ static u8 s_PressTime; // the low byte of JIFFY at the last press
 static bool s_Music; // F1 was pressed
 static bool s_About; // F2 was pressed
 
+#if (TARGET_TYPE == TYPE_DOS)
+// The MSX1 version has RAM in place of the BIOS, and cannot call it directly.
+static u8 TakeCharacter(void)
+{
+	const volatile c8* at = g_GETPNT;
+	u8 c = *at++;
+	g_GETPNT = (at == (const c8*)(M_KEYBUF + MAX_PRESSES)) ? (const c8*)M_KEYBUF : at;
+	return c;
+}
+
+void Controls_CatchUp(void)
+{
+	DisableInterrupt();
+	Controls_Poll();
+	u8 waiting = (u8)((u8)(u16)g_PUTPNT - (u8)(u16)g_GETPNT);
+	s_Presses = (waiting > MAX_PRESSES) ? waiting + MAX_PRESSES : waiting; // the buffer is a ring
+	s_PressTime = (u8)g_JIFFY;
+	EnableInterrupt();
+}
+#else
+	#define TakeCharacter BIOS_HasCharacter
+#endif
+
 void Controls_Initialize(void)
 {
 	for (u8 row = 0; row < MATRIX_ROWS; ++row)
@@ -93,7 +116,7 @@ u8 Controls_Read(void)
 		return CONTROL_ABOUT;
 	if (!waiting)
 		return CONTROL_NONE;
-	u8 c = BIOS_HasCharacter();
+	u8 c = TakeCharacter();
 	if (!counts)
 		return CONTROL_NONE; // a repeat
 
@@ -108,6 +131,9 @@ u8 Controls_Read(void)
 	case 27:             return CONTROL_ESCAPE;
 	case '1': case '2': case '3': return CONTROL_DIGIT_1 + (c - '1');
 	case 0xA4: case 0xA5: return LETTER_N_TILDE; // ñ Ñ
+#if (TARGET_TYPE == TYPE_DOS)
+	case ' ':            return CONTROL_PRESS;
+#endif
 	}
 
 	if (c >= 0x80)

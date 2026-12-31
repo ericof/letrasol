@@ -1,15 +1,10 @@
 """The C rules and word lookup, compiled for this computer and called from Python."""
 
-from pathlib import Path
-
 import ctypes
 import pytest
-import shutil
-import subprocess
 import words
 
 
-ROOT = Path(__file__).resolve().parent.parent
 ABSENT, MISPLACED, CORRECT = 1, 2, 3
 READER = ctypes.CFUNCTYPE(
     None,
@@ -39,27 +34,8 @@ class Stats(ctypes.Structure):
 
 
 @pytest.fixture(scope="session")
-def lib(tmp_path_factory):
-    compiler = shutil.which("cc") or shutil.which("gcc") or shutil.which("clang")
-    if not compiler:
-        pytest.skip("no C compiler")
-    out = tmp_path_factory.mktemp("lib") / "game.so"
-    sources = [ROOT / "src/rules.c", ROOT / "src/lexicon.c", ROOT / "tests/bank_host.c"]
-    subprocess.run(
-        [
-            compiler,
-            "-std=c11",
-            "-Wall",
-            "-Werror",
-            "-shared",
-            "-fPIC",
-            "-o",
-            out,
-            *sources,
-        ],
-        check=True,
-    )
-    lib = ctypes.CDLL(str(out))
+def lib(compile_c):
+    lib = compile_c("src/rules.c", "src/lexicon.c", "tests/bank_host.c")
     lib.Rules_Score.restype = lib.Lexicon_Accepts.restype = ctypes.c_bool
     return lib
 

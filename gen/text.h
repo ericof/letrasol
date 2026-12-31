@@ -15,3 +15,7 @@ extern const u8* const g_ButtonKey[], * const g_ButtonLabel[];
 extern const u8* const g_About[ABOUT_LINES];
 // The ink of each line, and the colour of the square before it, or 0.
 extern const u8 g_AboutInk[ABOUT_LINES], g_AboutSquare[ABOUT_LINES];
+
+// The lines at the bottom of the title: another one each time.
+#define CREDIT_COUNT          3
+extern const u8* const g_Credits[CREDIT_COUNT];

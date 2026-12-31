@@ -1,2 +1,3 @@
-# ROM data: never convert line endings.
+# ROM and disk data: never convert line endings.
 *.bin binary
+msx1/gen/disk/* binary

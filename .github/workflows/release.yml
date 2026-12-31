@@ -1,7 +1,8 @@
 name: Release
 
-# `make release` creates the tag. Pushing it builds the ROM, publishes it as a
-# GitHub release, with the changelog entry as its notes, and adds it to Pages.
+# `make release` creates the tag. Pushing it builds the ROM and the MSX1 version's
+# disk, publishes them as a GitHub release, with the changelog entry as its
+# notes, and adds them to Pages.
 on:
   push:
     tags: ["[0-9]+.[0-9]+"]
@@ -20,7 +21,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   publish:
-    name: Publish the ROM
+    name: Publish the game
     needs: ci
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -40,6 +41,11 @@ jobs:
         with:
           name: letrasol.rom
 
+      - name: Download the MSX1 version's disk
+        uses: actions/download-artifact@v8
+        with:
+          name: letrasol.dsk
+
       - name: Write the release notes
         # The changelog entry: from its "## <version>" heading to the next one.
         run: |
@@ -52,9 +58,9 @@ jobs:
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
-        # Always letrasol.rom, so releases/latest/download/letrasol.rom works.
+        # Always these names, so releases/latest/download/letrasol.rom works.
         run: |
-          gh release create "$TAG" letrasol.rom \
+          gh release create "$TAG" letrasol.rom letrasol.dsk \
             --verify-tag --title "LETRASOL ${TAG}" --notes-file notes.md
 
   pages:

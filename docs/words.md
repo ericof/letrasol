@@ -30,3 +30,9 @@ The filter reads plain lists and Hunspell `.dic` files. A `.dic` file holds most
 ## How words are stored
 
 Each word is a base-27 number in 3 bytes, high byte first. Lists are sorted, so finding a word among 13,000 takes at most 14 reads. A segment holds 2730 words and its last 2 bytes are unused, so no word is split between segments.
+
+### On the MSX1
+
+The MSX1 version keeps one language in memory, so its files are packed tighter: `msx1/gen/disk/WORDS.EN`, `.PT` and `.ES`, made by `pack_words` in `tools/build_msx1.py`. Words are grouped by their first two letters, and each one stores only its distance from the word before, in one or two bytes. One more bit says whether the word can be an answer.
+
+A language must fit in 22 KB. A list of 8,500 English words takes 14.3 KB. When a list is too long, `make assets` stops and says about how many words to remove.

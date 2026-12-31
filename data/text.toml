@@ -37,6 +37,27 @@ again = "ENTER: NUEVA PALABRA"
 unknown = "NO LA CONOZCO"
 short = "5 LETRAS"
 
+# The line at the bottom of the title, in each version of the game. The title
+# shows another one each time, in this order.
+[title]
+msx2 = [
+    "MADE BY ERICO ANDREI",
+    "MADE WITH MSXGL",
+    "MADE WITH MSXDEVSTUDIO",
+]
+msx1 = [
+    "MADE WITH MSXDEVSTUDIO",
+    "MADE BY ERICO ANDREI",
+    "MADE WITH MSXGL",
+]
+
+# In the MSX1 version, at the bottom of the title when the disk is full or
+# write-protected.
+[unsaved]
+en = "THE SCORES ARE NOT SAVED"
+pt = "PLACAR NÃO GRAVADO"
+es = "MARCADOR SIN GUARDAR"
+
 # In English only: the title's music button and the About page (F2).
 # On the page, "# " starts a heading, and "[green] ", "[yellow] " or "[grey] "
 # puts a square of that colour before the line. "{version}" becomes the

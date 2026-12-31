@@ -42,6 +42,7 @@
 #define BUTTON_MUSIC_X        70
 #define BUTTON_ABOUT_X        130
 #define MUSIC_STATE_X         104
+#define CREDIT_Y              196
 
 // Tiles and keys, in atlas order.
 enum { TILE_EMPTY, TILE_TYPED, TILE_ABSENT, TILE_MISPLACED, TILE_CORRECT };
