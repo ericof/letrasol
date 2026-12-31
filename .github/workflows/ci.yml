@@ -75,7 +75,7 @@ jobs:
         run: make docs
 
   rom:
-    name: Build the ROM
+    name: Build the game
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -114,6 +114,13 @@ jobs:
         with:
           name: letrasol.rom
           path: emul/rom/letrasol.rom
+          if-no-files-found: error
+
+      - name: Upload the MSX1 version's disk
+        uses: actions/upload-artifact@v7
+        with:
+          name: letrasol.dsk
+          path: msx1/emul/letrasol.dsk
           if-no-files-found: error
 
   pages:

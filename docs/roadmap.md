@@ -52,7 +52,7 @@ What `docs/design/title-animation.gif` shows, in `src/logo.c`. The menu answers 
 
 ## 8. A version for the MSX1
 
-It has a plan of its own, in phases: [LETRASOL for MSX1](msx1-plan.md). Phases 1 to 7 are done: the whole game, with night, confetti, music and saved scores.
+It has a plan of its own, in phases: [LETRASOL for MSX1](msx1-plan.md). The whole game is done, with night, confetti, music and saved scores, and each release will have its disk. Still to do: a test on a real MSX1.
 
 ## Later
 

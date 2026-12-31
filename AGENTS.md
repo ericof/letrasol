@@ -11,7 +11,7 @@ A word game for the MSX2 in C (SDCC, MSXgl), with Python tools for the data.
 - `make msx1-build` and `make msx1-run`: the same for the MSX1 version, in `msx1/`. It needs a machine with a disk drive, not C-BIOS
 - `make assets`: after editing `tools/art.py`, `tools/art_msx1.py`, `data/` or `files.rawFiles` in `letrasol.msxproj`
 - `make docs`: build the documentation site with Sphinx; warnings are errors. `make docs-live` rebuilds it while you write
-- `make screenshots`: after a change that shows on the screen, retake the pictures in `docs/_static/screens/` in openMSX
+- `make screenshots`: after a change that shows on the screen, retake the pictures in `docs/_static/screens/` in openMSX. `make msx1-screenshots` for the MSX1 version
 - `make release`: Érico's to run. It sets `version.txt`, runs `make assets`, builds the changelog, commits and tags. Pushing the tag publishes the ROM
 
 ## Rules

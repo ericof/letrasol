@@ -1,7 +1,7 @@
 ---
 myst:
   html_meta:
-    description: "LETRASOL, a five-letter word game for the MSX2 in English, Portuguese and Spanish. Play it in your browser or download the ROM."
+    description: "LETRASOL, a five-letter word game for the MSX2 and the MSX1, in English, Portuguese and Spanish. Play it in your browser or download it."
 ---
 
 # LETRASOL
@@ -11,8 +11,10 @@ myst:
 ::::{div}
 
 **Guess the hidden word in six tries.**
-A five-letter word game for the MSX2, in English, Portuguese and Spanish.
+A five-letter word game for the MSX2 and the MSX1, in English, Portuguese and Spanish.
 Win and the sun shines; lose and night falls.
+
+**MSX2**: a cartridge, with the richest picture
 
 ```{button-link} https://webmsx.org/?MACHINE=MSX2&ROM=https://github.com/ericof/letrasol/releases/latest/download/letrasol.rom&CARTRIDGE1_FORMAT=ASCII8
 :color: warning
@@ -28,10 +30,24 @@ Win and the sun shines; lose and night falls.
 {octicon}`download;1.1em;sd-mr-1` Download the ROM
 ```
 
+**MSX1**: a disk, for 64 KB and a disk drive
+
+```{button-link} https://webmsx.org/?MACHINE=MSX1A&DISK=https://ericof.github.io/letrasol/latest/letrasol.dsk
+:color: warning
+:shadow:
+
+{octicon}`play;1.1em;sd-mr-1` Play in your browser
+```
+
+```{button-link} https://ericof.github.io/letrasol/latest/letrasol.dsk
+:color: light
+:shadow:
+
+{octicon}`download;1.1em;sd-mr-1` Download the disk
+```
+
 :::{div} ls-small
-Latest release, for any MSX2 emulator or a flash cartridge.
-Curious about what comes next? Try the [development build](https://webmsx.org/?MACHINE=MSX2&ROM=https://ericof.github.io/letrasol/main/letrasol.rom&CARTRIDGE1_FORMAT=ASCII8).
-A [version for the MSX1](play/install.md#which-version) is being made.
+Not sure? In the browser, any computer runs both: start with the MSX2 version. [Which version?](play/install.md#which-version) has the details, and [Releases](play/releases.md) the older ones and the development build.
 :::
 
 ::::
@@ -53,7 +69,7 @@ A [version for the MSX1](play/install.md#which-version) is being made.
 :img-top: _static/screens/title.png
 :img-alt: The title screen, with the three languages.
 
-In the browser, in an emulator, or on a real MSX2.
+In the browser, in an emulator, or on a real MSX2 or MSX1.
 :::
 
 :::{grid-item-card} How to play
@@ -92,7 +108,7 @@ The screens, the sunset palette, the music, and the choices behind them.
 :link: architecture
 :link-type: doc
 
-Written in C with MSXgl: the code, the memory, and the video pages.
+Written in C with MSXgl: the code, the memory, and the video pages of both versions.
 :::
 
 :::{grid-item-card} Contribute

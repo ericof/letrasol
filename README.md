@@ -1,19 +1,24 @@
 # LETRASOL
 
-A five-letter word game for the MSX2, in English, Portuguese and Spanish. You have six guesses. Win and the sun shines; lose and night falls.
+A five-letter word game for the MSX2 and the MSX1, in English, Portuguese and Spanish. You have six guesses. Win and the sun shines; lose and night falls.
 
 ![A round of LETRASOL: four guesses, then the win screen](docs/_static/screens/round.gif)
 
-It runs in SCREEN 5 from a 512 KB ASCII-8 cartridge, and is written in C with [MSXgl](https://github.com/aoineko-fr/MSXgl).
+The MSX2 version runs in SCREEN 5 from a 512 KB ASCII-8 cartridge. The MSX1 version runs in SCREEN 2 from a disk. Both are written in C with [MSXgl](https://github.com/aoineko-fr/MSXgl).
 
 ## Quick start
 
-- **Play in your browser:** [LETRASOL in WebMSX](https://webmsx.org/?MACHINE=MSX2&ROM=https://github.com/ericof/letrasol/releases/latest/download/letrasol.rom&CARTRIDGE1_FORMAT=ASCII8).
-- **Download the ROM:** [letrasol.rom](https://github.com/ericof/letrasol/releases/latest/download/letrasol.rom), the latest release. It runs in any MSX2 emulator, or on a real MSX2 from a flash cartridge. In openMSX:
+| | MSX2, MSX2+ or turbo R | MSX1 with 64 KB and a disk drive |
+|---|---|---|
+| Play in your browser | [MSX2 version in WebMSX](https://webmsx.org/?MACHINE=MSX2&ROM=https://github.com/ericof/letrasol/releases/latest/download/letrasol.rom&CARTRIDGE1_FORMAT=ASCII8) | [MSX1 version in WebMSX](https://webmsx.org/?MACHINE=MSX1A&DISK=https://ericof.github.io/letrasol/latest/letrasol.dsk) |
+| Download | [letrasol.rom](https://github.com/ericof/letrasol/releases/latest/download/letrasol.rom), a cartridge | [letrasol.dsk](https://ericof.github.io/letrasol/latest/letrasol.dsk), a disk |
 
-  ```sh
-  openmsx -machine C-BIOS_MSX2 -carta letrasol.rom -romtype ascii8
-  ```
+Both run in an emulator or on a real computer, although the MSX1 version has not been tried on a real one yet. In openMSX:
+
+```sh
+openmsx -machine C-BIOS_MSX2 -carta letrasol.rom -romtype ascii8
+openmsx -machine Gradiente_Expert_DD_Plus -diska letrasol.dsk    # needs its BIOS files
+```
 
 **[The LETRASOL site](https://ericof.github.io/letrasol/)** has how to install and play, [every release](https://ericof.github.io/letrasol/play/releases.html) and the build of the latest change, ready to play or download. The [changelog](CHANGELOG.md) says what changed.
 
@@ -28,13 +33,12 @@ It runs in SCREEN 5 from a 512 KB ASCII-8 cartridge, and is written in C with [M
 | Backspace | Delete a letter |
 | Esc | Back to the title |
 | F1 | Music on or off |
-| F2 | How to play and credits, from the title |
+| F2 | How to play and credits, from the title (MSX2) |
+| Joystick, or arrows and Space | Use the on-screen keyboard (MSX1) |
 
 ## Status
 
-You can play full rounds in all three languages. Joystick, saved scores and flipping the board's tiles are still to do: see the [roadmap](docs/roadmap.md).
-
-A version for the MSX1 is being made. It plays full rounds in the three languages, and you have to build it yourself for now: see [Getting started](docs/getting-started.md#the-msx1-version) and [its plan](docs/msx1-plan.md).
+You can play full rounds in all three languages. The MSX1 version also has the joystick, saved scores and flipping tiles, which the MSX2 version does not have yet: see the [roadmap](docs/roadmap.md). [Its plan](docs/msx1-plan.md) says how it was made.
 
 The word lists are short starter lists, and the game accepts any five letters as a guess until you add a full list. See [Words](docs/words.md).
 
@@ -49,7 +53,7 @@ git clone https://github.com/ericof/letrasol
 git clone https://github.com/aoineko-fr/MSXgl
 cd letrasol
 make setup    # once
-make run      # build, then play in openMSX
+make run      # build, then play in openMSX; make msx1-run for the MSX1 version
 ```
 
 [Getting started](docs/getting-started.md) covers Linux, MSXDEVStudio and common problems.
@@ -58,7 +62,7 @@ make run      # build, then play in openMSX
 - Every pull request needs a news fragment in `news/`: `<issue>.<type>`, or `+<name>.<type>` without an issue. The types are in `pyproject.toml`.
 - The [roadmap](docs/roadmap.md) lists the next steps, each with the checks that say it is done.
 
-Versions are dates, such as `20261228.1`. `make release` writes the version, the changelog, a commit and a tag; pushing the tag publishes the ROM. See [Decisions](docs/decisions/README.md#7-versions-are-dates).
+Versions are dates, such as `20261228.1`. `make release` writes the version, the changelog, a commit and a tag; pushing the tag publishes the ROM and the disk. See [Decisions](docs/decisions/README.md#7-versions-are-dates).
 
 ## Documentation
 

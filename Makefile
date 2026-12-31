@@ -114,6 +114,10 @@ design: $(VENV_FOLDER) ## Redraw the mock-ups in docs/design
 screenshots: build ## Play the ROM in openMSX and retake the pictures in docs/_static/screens
 	@$(PYTHON) tools/screenshots.py "$(OPENMSX)" out/letrasol.map $(ROM)
 
+.PHONY: msx1-screenshots
+msx1-screenshots: msx1-build ## The same for the MSX1 version (needs the BIOS files of a Gradiente Expert DD Plus)
+	@$(PYTHON) tools/screenshots.py "$(OPENMSX)" msx1/out/letrasol.map msx1/emul/letrasol.dsk
+
 ############################################
 # Documentation
 ############################################

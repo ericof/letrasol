@@ -6,7 +6,9 @@ myst:
 
 # Releases
 
-A version is the day of its release and its number that day, such as `20261228.1`. The game shows its version on the About page: press **F2** on the title.
+A version is the day of its release and its number that day, such as `20261228.1`. The MSX2 version shows it on the About page: press **F2** on the title.
+
+Each release has two files: `letrasol.rom` for the MSX2 and `letrasol.dsk` for the MSX1. [Which version?](install.md#which-version) helps you choose. The first releases have no MSX1 version.
 
 ## Latest release
 
@@ -15,7 +17,7 @@ A version is the day of its release and its number that day, such as `20261228.1
 :color: warning
 :shadow:
 
-{octicon}`play;1.1em;sd-mr-1` Play in your browser
+{octicon}`play;1.1em;sd-mr-1` Play on MSX2
 ```
 ```{button-link} https://github.com/ericof/letrasol/releases/latest/download/letrasol.rom
 :color: primary
@@ -24,6 +26,23 @@ A version is the day of its release and its number that day, such as `20261228.1
 {octicon}`download;1.1em;sd-mr-1` Download letrasol.rom
 ```
 :::
+
+:::{div} ls-play
+```{button-link} https://webmsx.org/?MACHINE=MSX1A&DISK=https://ericof.github.io/letrasol/latest/letrasol.dsk
+:color: warning
+:shadow:
+
+{octicon}`play;1.1em;sd-mr-1` Play on MSX1
+```
+```{button-link} https://ericof.github.io/letrasol/latest/letrasol.dsk
+:color: primary
+:outline:
+
+{octicon}`download;1.1em;sd-mr-1` Download letrasol.dsk
+```
+:::
+
+Until a release has the MSX1 version, its buttons give the development build.
 
 ## Development build
 
@@ -37,13 +56,28 @@ The game as it is on `main`, rebuilt after every change. It may have new feature
 :color: secondary
 :shadow:
 
-{octicon}`play;1.1em;sd-mr-1` Play the development build
+{octicon}`play;1.1em;sd-mr-1` Play on MSX2
 ```
 ```{button-link} https://ericof.github.io/letrasol/main/letrasol.rom
 :color: secondary
 :outline:
 
-{octicon}`download;1.1em;sd-mr-1` Download it
+{octicon}`download;1.1em;sd-mr-1` Download letrasol.rom
+```
+:::
+
+:::{div} ls-play
+```{button-link} https://webmsx.org/?MACHINE=MSX1A&DISK=https://ericof.github.io/letrasol/main/letrasol.dsk
+:color: secondary
+:shadow:
+
+{octicon}`play;1.1em;sd-mr-1` Play on MSX1
+```
+```{button-link} https://ericof.github.io/letrasol/main/letrasol.dsk
+:color: secondary
+:outline:
+
+{octicon}`download;1.1em;sd-mr-1` Download letrasol.dsk
 ```
 :::
 

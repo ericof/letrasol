@@ -275,20 +275,26 @@ On the turbo R, a disk pulled out in the middle of a read stops the game for goo
 
 ## Phase 8: release
 
-**Do**
+**Done**
 
-1. Settle how the disk starts. To avoid Microsoft's files, boot into Disk BASIC with an `AUTOEXEC.BAS` that loads the game. BASIC leaves much less memory, so the loader must switch in the RAM under the BASIC ROM. **Try this alone first**: it may not be worth it.
-2. Build the final disk image. On a Mac this needs a tool of its own; MSXgl includes the source of `msxtar`.
-3. Test on a real MSX1. The Gradiente Expert and Sharp Hotbit, with 64 KB, are the first targets.
-4. Record the licence of each word list.
-5. Attach the disk image to each release, next to `letrasol.rom`: `release.yml`, `pages.yml` and `tools/pages.py`.
-6. Let people choose. The home page, [Install and run](play/install.md), [Releases](play/releases.md) and the README each offer MSX2 and MSX1, to play in the browser or download. [How to play](play/how-to-play.md) says where the two differ. `make screenshots` takes pictures of both.
+- The disk starts from `AUTOEXEC.BAS`, with nothing of Microsoft's on it. `tools/pack_msx1.py` makes the image, on any computer.
+- CI builds the disk, each release publishes it next to `letrasol.rom`, and the site has the disk of every release and of the development build.
+- The home page, [Install and run](play/install.md), [Releases](play/releases.md) and the README offer both versions, to play in the browser or download. The MSX1 buttons use the site's `latest/letrasol.dsk`. Until a release has the disk, that is the development build, so the buttons always work.
+- [How to play](play/how-to-play.md#the-two-versions) says where the two differ. `make msx1-screenshots` takes the pictures. It is not part of `make screenshots` because it needs BIOS files.
+- A lost round was played in WebMSX 6.0.8 on its American, European and Japanese MSX1 and on its MSX2, and won and lost rounds in openMSX on a Gradiente Expert DD Plus and a Panasonic FS-A1GT.
 
-**Check**
+**Still to do**
 
-- Boots on at least two real or emulated MSX1 models with different BIOSes, and on an MSX2.
-- The absent letters on the keyboard, dark blue on black, can be read on a real television. If not, use grey.
-- From the home page, someone who has never seen the project can start either version in the browser, and download either one.
+1. Test on a real MSX1. The Gradiente Expert and Sharp Hotbit, with 64 KB, are the first targets. No real joystick has been tried either.
+2. See if the absent letters on the keyboard, dark blue on black, can be read on a real television. If not, use grey.
+3. Record the licence of each word list.
+4. The release itself.
+
+**Known limits**
+
+- On a turbo R, taking the disk out while it is being read stops the computer: its own disk ROM waits for ever.
+- On the title, a big tile can be torn for one frame while it flips.
+- Turning the computer off while it saves can spoil the score file. The game then starts from zero.
 
 ---
 

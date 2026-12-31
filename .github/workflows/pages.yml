@@ -1,8 +1,9 @@
 name: Pages
 
-# The site: the documentation, with the ROM of the latest commit on main and
-# every release beside it, each playable in WebMSX. WebMSX needs a public
-# address for a ROM, and CI's artifacts need a login to download.
+# The site: the documentation, with the game of the latest commit on main and
+# every release beside it, each playable in WebMSX: a ROM for the MSX2 and a
+# disk for the MSX1. WebMSX needs a public address for them, and CI's artifacts
+# need a login to download.
 # CI calls this after a push to main, and Release after publishing.
 on:
   workflow_call:
@@ -37,14 +38,21 @@ jobs:
           name: letrasol.rom
           path: site/main
 
-      - name: Add the ROM of this release
+      - name: Download the MSX1 version's disk of this commit
+        uses: actions/download-artifact@v8
+        with:
+          name: letrasol.dsk
+          path: site/main
+
+      - name: Add the files of this release
         # Built by this run: the release needs no lookup.
         if: github.ref_type == 'tag'
         run: |
           mkdir -p "site/${GITHUB_REF_NAME}"
-          cp site/main/letrasol.rom "site/${GITHUB_REF_NAME}/"
+          cp site/main/letrasol.rom site/main/letrasol.dsk "site/${GITHUB_REF_NAME}/"
 
-      - name: Download the released ROMs
+      - name: Download the released files
+        # The first releases have no disk, and that is not an error.
         # The REST API: with this token, `gh release list` printed nothing.
         # bash, not the default shell, so that a failed listing fails the step.
         shell: bash
@@ -55,7 +63,8 @@ jobs:
           echo "Releases: ${tags:-none}"
           for tag in $tags; do
             gh release download "$tag" -R "$GITHUB_REPOSITORY" \
-              --pattern letrasol.rom --dir "site/$tag" --clobber
+              --pattern letrasol.rom --pattern letrasol.dsk \
+              --dir "site/$tag" --clobber
           done
 
       - name: Install uv

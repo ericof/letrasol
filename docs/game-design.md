@@ -113,35 +113,35 @@ The sound effects (a key, a tile turning, an error, a win and a loss) are in `da
 
 ## The MSX1 version
 
-A version for the MSX1 is [being made](msx1-plan.md). These are mock-ups, drawn by `tools/art_msx1.py` under the rules of that machine's SCREEN 2: 256 × 192 pixels, 15 fixed colours, and only two colours in each strip of 8 × 1 pixels.
+[The MSX1 version](msx1-plan.md) follows the rules of that machine's SCREEN 2: 256 × 192 pixels, 15 fixed colours, and only two colours in each strip of 8 × 1 pixels. `tools/art_msx1.py` drew it as mock-ups first, in `docs/design/msx1`, and still draws the pictures it loads. These are from the game, taken by `make msx1-screenshots`.
 
 ::::{grid} 2
 :gutter: 2
 
 :::{grid-item}
-```{image} design/msx1/en/title.png
-:alt: MSX1 mock-up of the title screen.
+```{image} _static/screens/msx1-title.png
+:alt: The title screen of the MSX1 version.
 :class: pixel
 ```
 :::
 
 :::{grid-item}
-```{image} design/msx1/en/game.png
-:alt: MSX1 mock-up of a round in progress.
+```{image} _static/screens/msx1-game.png
+:alt: A round in progress on the MSX1.
 :class: pixel
 ```
 :::
 
 :::{grid-item}
-```{image} design/msx1/en/win.png
-:alt: MSX1 mock-up of a won round.
+```{image} _static/screens/msx1-win.png
+:alt: A won round on the MSX1, with confetti.
 :class: pixel
 ```
 :::
 
 :::{grid-item}
-```{image} design/msx1/en/lose.png
-:alt: MSX1 mock-up of a lost round at night.
+```{image} _static/screens/msx1-lose.png
+:alt: A lost round on the MSX1, at night.
 :class: pixel
 ```
 :::
